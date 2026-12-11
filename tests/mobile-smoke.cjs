@@ -53,6 +53,23 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     const wallpaper = await wallpaperDownload;
     if (!wallpaper.suggestedFilename().endsWith(".png")) throw new Error("Wallpaper export did not produce PNG");
 
+    // Exercise local image upload and all supported export formats with a tiny generated PNG.
+    const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQImWP8z8Dwn4GBgYGJAQoAHgQCAf8x9x8AAAAASUVORK5CYII=", "base64");
+    await page.locator("#image-file").setInputFiles({ name: "tiny-test.png", mimeType: "image/png", buffer: tinyPng });
+    await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
+    const imageInfo = await page.locator("#file-name").innerText();
+    if (!imageInfo.includes("2 × 2")) throw new Error("Local image dimensions were not detected: " + imageInfo);
+    for (const [format, extension] of [["image/png", ".png"], ["image/jpeg", ".jpg"], ["image/webp", ".webp"]]) {
+      await page.locator("#image-format").selectOption(format);
+      const imageDownload = page.waitForEvent("download");
+      await page.locator("#export-image").click();
+      const exported = await imageDownload;
+      if (!exported.suggestedFilename().endsWith(extension)) throw new Error("Image export failed for " + format);
+    }
+    await page.locator("#image-width").fill("10001");
+    await page.locator("#export-image").click();
+    if (!(await page.locator("#image-status").innerText()).includes("between 1 and 10,000")) throw new Error("Image dimension limit was not enforced");
+
     const svgDownload = page.waitForEvent("download");
     await page.locator("#download-svg").click();
     const svg = await svgDownload;
