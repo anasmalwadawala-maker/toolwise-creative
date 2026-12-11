@@ -46,12 +46,21 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     if (!searchLinks.some(url => url.includes("commons.wikimedia.org") && url.includes("temple%20architecture"))) throw new Error("Wikimedia Commons website search link missing");
     if (externalApiRequests.length) throw new Error("Unexpected external API request: " + externalApiRequests.join(", "));
     if (!(await page.locator("#search-status").innerText()).includes("No API connection is used")) throw new Error("No-API notice missing");
+    await page.locator("#clear-search").click();
+    if (await page.locator("#asset-results .asset-card").count()) throw new Error("Clear search did not remove previous provider cards");
+    if (!(await page.locator("#search-status").innerText()).includes("Enter a keyword")) throw new Error("Clear search status was not reset");
+    await page.locator("#asset-query").fill("temple architecture");
+    await page.locator("#search-button").click();
 
+    await page.locator("#wallpaper-text").fill("   ");
+    await page.locator("#download-wallpaper").click();
+    if (!(await page.locator("#wallpaper-status").innerText()).includes("Add a few words")) throw new Error("Empty wallpaper text was not rejected");
     await page.locator("#wallpaper-text").fill("Mobile test wallpaper");
     const wallpaperDownload = page.waitForEvent("download");
     await page.locator("#download-wallpaper").click();
     const wallpaper = await wallpaperDownload;
     if (!wallpaper.suggestedFilename().endsWith(".png")) throw new Error("Wallpaper export did not produce PNG");
+    if (!(await page.locator("#wallpaper-status").innerText()).includes("Wallpaper created")) throw new Error("Successful wallpaper status was not announced");
 
     // Exercise local image upload and all supported export formats with a tiny generated PNG.
     const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQImWP8z8Dwn4GBgYGJAQoAHgQCAf8x9x8AAAAASUVORK5CYII=", "base64");
