@@ -10,15 +10,6 @@
     status.className = "status" + (kind ? " " + kind : "");
   }
 
-  function safeHttpUrl(value) {
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-    } catch {
-      return "";
-    }
-  }
-
   function searchAssets(query) {
     const clean = query.trim().slice(0, 200);
     if (!clean) {
