@@ -29,7 +29,7 @@ Open `index.html` in a modern browser, or serve this folder with any static HTTP
 
 ## Privacy and local processing
 
-Image resizing/conversion, wallpaper rendering, palette display and SVG creation run in the visitor's browser. The selected image file is not uploaded by these utilities. When a visitor opens an external library link, that provider receives the search phrase as part of the normal website request. The page also loads web fonts from Google Fonts.
+Image resizing/conversion, wallpaper rendering, palette display and SVG creation run in the visitor's browser. The selected image file is not uploaded by these utilities. The page uses system fonts and does not request Google Fonts. This prototype does not use accounts, cookies, analytics, advertising trackers or a server-side upload service. When a visitor opens an external library link, that provider receives the search phrase as part of the normal website request and handles the visit under its own privacy policy.
 
 ## Quality checks
 
@@ -47,7 +47,7 @@ Automated CI is not a substitute for manual testing on a real Android handset, a
 
 ## Current status
 
-Early prototype; not production-ready. Next priorities are real-device testing, real Android handset testing, cross-browser checks (especially mobile Safari), deeper accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
+Early prototype; not production-ready. Next priorities are real Android handset testing, cross-browser checks (especially mobile Safari), deeper accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
 
 
 ## Zero-cost hosting and responsible monetization research
@@ -58,3 +58,8 @@ Early prototype; not production-ready. Next priorities are real-device testing, 
 - Potential halal-conscious revenue routes to research later: clearly disclosed affiliate links to permissible design tools, original digital templates/packs with clear licences, and relevant sponsorships. Avoid interest-based finance, gambling, adult, alcohol, nicotine, deceptive downloads, and unlicensed asset resale.
 - No revenue is guaranteed. Do not add ads, affiliate tracking, cookies, analytics, paid services, or external API integrations without a separate review.
 - **Launch remains approval-gated:** first complete real-device testing, privacy/legal pages, licensing workflow, accessibility checks, performance checks, and hosting configuration; obtain separate approval before any public deployment.
+
+
+## On-page privacy and licence guidance
+
+The interface now includes a privacy and licensing section. It explains local file processing, outbound search query sharing, the absence of accounts/cookies/analytics/ad trackers, and the need to verify each individual asset's licence. This is a prototype disclosure, not a substitute for legal advice or a final jurisdiction-specific privacy policy.
