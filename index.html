@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="Discover openly licensed creative media and use free browser-based design tools.">
+  <title>Toolwise Creative — Make room for ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Toolwise Creative home"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#discover">Discover</a><a href="#studio">Studio</a><a href="#resources">Resources</a>
+    </nav>
+    <a class="top-cta" href="#discover">Explore assets <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> YOUR CREATIVE SPACE</div>
+        <h1>Make room<br>for <em>big ideas.</em></h1>
+        <p>Find visual inspiration, shape your own designs, and create something worth sharing — all in one simple workspace.</p>
+        <form id="hero-search" class="hero-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="hero-query" type="search" placeholder="Search photos, textures, architecture..." aria-label="Search creative assets">
+          <button type="submit">Search <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="popular"><span>TRY:</span><button data-query="Indian architecture">Indian architecture</button><button data-query="minimal wallpaper">Minimal wallpaper</button><button data-query="nature">Nature</button></div>
+      </div>
+      <div class="hero-art" aria-label="Decorative abstract artwork">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-sun"></div><div class="art-card"><span>CREATE<br>WITHOUT<br>LIMITS.</span><i>✳</i></div>
+        <div class="art-note">IDEAS IN MOTION <span>✦</span></div>
+      </div>
+    </section>
+
+    <section id="discover" class="section discover-section">
+      <div class="section-head">
+        <div><div class="eyebrow">THE OPEN LIBRARY</div><h2>Find your next <em>spark.</em></h2><p>Explore openly licensed images. Always check the individual license before reuse.</p></div>
+        <a class="text-link" href="https://openverse.org/" target="_blank" rel="noopener">About Openverse ↗</a>
+      </div>
+      <div class="search-row">
+        <label class="search-box"><span>⌕</span><input id="asset-query" type="search" placeholder="What are you looking for?"><button id="clear-search" type="button" aria-label="Clear search">×</button></label>
+        <select id="license-filter" aria-label="Filter by license"><option value="">All licenses</option><option value="cc0">CC0</option><option value="by">CC BY</option><option value="by-sa">CC BY-SA</option><option value="pdm">Public domain</option></select>
+        <button id="search-button" class="primary-button" type="button">Find assets</button>
+      </div>
+      <div class="quick-tags"><button data-query="temple architecture">Temple architecture</button><button data-query="Indian festival">Indian festivals</button><button data-query="abstract background">Abstract backgrounds</button><button data-query="botanical illustration">Botanical</button><button data-query="workspace">Workspace</button></div>
+      <div id="search-status" class="status" role="status">Search the open library to get started.</div>
+      <div id="asset-results" class="asset-grid" aria-live="polite"></div>
+      <p class="fine-print">Media is provided by Openverse and its source providers. Toolwise Creative does not own these works. License details and attribution requirements vary by item.</p>
+    </section>
+
+    <section id="studio" class="section studio-section">
+      <div class="section-head">
+        <div><div class="eyebrow">THE CREATIVE STUDIO</div><h2>Small tools. <em>Big possibilities.</em></h2><p>Useful design utilities that run in your browser. Your files stay on your device.</p></div>
+      </div>
+      <div class="tool-grid">
+        <article class="tool-card">
+          <div class="tool-icon icon-lime">▧</div><div class="tool-kicker">IMAGE WORKSHOP</div><h3>Resize & convert</h3><p>Resize an image, compress it, and export PNG, JPEG or WebP locally.</p>
+          <label class="file-picker">Choose an image<input id="image-file" type="file" accept="image/*"></label>
+          <div id="image-controls" class="tool-controls hidden">
+            <div class="file-name" id="file-name">No image selected</div>
+            <div class="two-inputs"><label>Width (px)<input id="image-width" type="number" min="1" max="10000" value="1080"></label><label>Height (px)<input id="image-height" type="number" min="1" max="10000" value="1080"></label></div>
+            <label class="check-line"><input id="keep-ratio" type="checkbox" checked> Keep aspect ratio</label>
+            <label class="field-label">Export format<select id="image-format"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label>
+            <label class="field-label">Quality <input id="image-quality" type="range" min="40" max="100" value="85"></label>
+            <button id="export-image" class="primary-button full-button" type="button">Export image ↓</button>
+            <p id="image-status" class="mini-status"></p>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-icon icon-blue">✳</div><div class="tool-kicker">WALLPAPER MAKER</div><h3>Make a wallpaper</h3><p>Create a simple custom wallpaper with a colour, gradient and your own message.</p>
+          <div class="wallpaper-preview" id="wallpaper-preview"><span id="wallpaper-preview-text">A little<br>more wonder.</span></div>
+          <label class="field-label">Your words<input id="wallpaper-text" type="text" maxlength="70" value="A little more wonder."></label>
+          <div class="two-inputs"><label>Colour one<input id="wall-color-one" type="color" value="#d7f36c"></label><label>Colour two<input id="wall-color-two" type="color" value="#315ee8"></label></div>
+          <label class="field-label">Canvas size<select id="wallpaper-size"><option value="1080,1920">Phone · 1080 × 1920</option><option value="1920,1080">Desktop · 1920 × 1080</option><option value="1440,2560">2K · 1440 × 2560</option></select></label>
+          <button id="download-wallpaper" class="primary-button full-button" type="button">Create wallpaper ↓</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-icon icon-peach">◈</div><div class="tool-kicker">COLOUR LAB</div><h3>Build a palette</h3><p>Generate a balanced five-colour palette and copy any HEX value.</p>
+          <div id="palette" class="palette-swatches"></div>
+          <div class="palette-actions"><button id="shuffle-palette" class="secondary-button" type="button">Shuffle palette ↻</button><button id="copy-palette" class="secondary-button" type="button">Copy HEX values</button></div>
+          <p id="palette-status" class="mini-status" aria-live="polite"></p>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-icon icon-purple">⌘</div><div class="tool-kicker">SVG ELEMENTS</div><h3>Simple shape studio</h3><p>Create a clean, editable SVG shape for your next layout.</p>
+          <div class="shape-preview" id="shape-preview"><svg viewBox="0 0 180 120" role="img" aria-label="Shape preview"><circle cx="90" cy="60" r="42" fill="#d7f36c"/></svg></div>
+          <label class="field-label">Shape<select id="shape-type"><option value="circle">Circle</option><option value="rounded">Rounded square</option><option value="diamond">Diamond</option><option value="star">Star</option></select></label>
+          <label class="field-label">Fill colour<input id="shape-color" type="color" value="#d7f36c"></label>
+          <button id="download-svg" class="primary-button full-button" type="button">Download SVG ↓</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="resources" class="section resources-section">
+      <div class="section-head"><div><div class="eyebrow">GOOD STARTING POINTS</div><h2>Tools for the <em>toolbox.</em></h2><p>Useful creative resources from trusted open-source projects.</p></div></div>
+      <div class="resource-grid">
+        <a class="resource-card" href="https://tabler.io/icons" target="_blank" rel="noopener"><span class="resource-symbol">⌗</span><span><strong>Tabler Icons</strong><small>MIT-licensed icon library</small></span><b>↗</b></a>
+        <a class="resource-card" href="https://fonts.google.com/" target="_blank" rel="noopener"><span class="resource-symbol">Aa</span><span><strong>Google Fonts</strong><small>Explore typefaces and licenses</small></span><b>↗</b></a>
+        <a class="resource-card" href="https://openverse.org/" target="_blank" rel="noopener"><span class="resource-symbol">▧</span><span><strong>Openverse</strong><small>Search openly licensed media</small></span><b>↗</b></a>
+        <a class="resource-card" href="https://github.com/Comfy-Org/ComfyUI" target="_blank" rel="noopener"><span class="resource-symbol">✳</span><span><strong>ComfyUI</strong><small>Open-source AI workflow engine</small></span><b>↗</b></a>
+      </div>
+      <div class="coming-soon"><span class="coming-dot"></span><div><strong>AI Studio is on the roadmap</strong><p>AI generation and upscaling are not enabled in this prototype. We will only add them when a genuinely free, reliable option is available.</p></div><span class="roadmap-label">ROADMAP</span></div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a><p>Make something meaningful. Check every license before you publish.</p><span>Independent prototype · ₹0-first · No production deployment</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
