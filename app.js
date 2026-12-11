@@ -169,7 +169,7 @@
     let lines = [];
     const words = text.split(/\s+/);
     const wrapText = () => {
-      ctx.font = "800 " + fontSize + "px Manrope, Arial, sans-serif";
+      ctx.font = "800 " + fontSize + "px system-ui, sans-serif";
       lines = []; let line = "";
       words.forEach((word) => { const test = line ? line + " " + word : word; if (ctx.measureText(test).width > width * .78 && line) { lines.push(line); line = word; } else line = test; });
       if (line) lines.push(line);
