@@ -10,25 +10,47 @@
     status.className = "status" + (kind ? " " + kind : "");
   }
 
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  let activeSearch = 0;
   async function searchAssets(query) {
     const clean = query.trim().slice(0, 200);
     if (!clean) { setStatus("Enter a search term to discover creative assets."); queryInput.focus(); return; }
+    const searchId = ++activeSearch;
     results.replaceChildren();
     setStatus("Searching the open library…");
     $("#search-button").disabled = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
       const params = new URLSearchParams({ q: clean, page_size: "12" });
       const license = $("#license-filter").value;
       if (license) params.set("license", license);
-      const response = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { Accept: "application/json" } });
+      const response = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { Accept: "application/json" }, signal: controller.signal });
+      if (searchId !== activeSearch) return;
+      if (response.status === 429) throw new Error("RATE_LIMIT");
       if (!response.ok) throw new Error("Openverse returned " + response.status);
       const data = await response.json();
+      if (searchId !== activeSearch) return;
       const items = Array.isArray(data.results) ? data.results : [];
       if (!items.length) { setStatus("No results found. Try a broader search term."); return; }
       setStatus(items.length + " results found. Open each source and check its license before reuse.");
       items.forEach((item) => results.appendChild(createAssetCard(item)));
     } catch (error) {
-      setStatus("The open media search is temporarily unavailable. Try again later or browse Openverse directly.", "error");
+      if (searchId !== activeSearch) return;
+      const message = error.message === "RATE_LIMIT"
+        ? "Openverse is limiting requests right now. Wait a little before searching again."
+        : error.name === "AbortError"
+          ? "The search took too long. Check your connection and try again."
+          : "The open media search is temporarily unavailable. Try again later or browse Openverse directly.";
+      setStatus(message, "error");
       const link = document.createElement("a");
       link.href = "https://openverse.org/search/image?q=" + encodeURIComponent(clean);
       link.target = "_blank"; link.rel = "noopener"; link.className = "text-link";
@@ -36,7 +58,8 @@
       status.appendChild(document.createTextNode(" "));
       status.appendChild(link);
     } finally {
-      $("#search-button").disabled = false;
+      clearTimeout(timeoutId);
+      if (searchId === activeSearch) $("#search-button").disabled = false;
     }
   }
 
@@ -44,7 +67,8 @@
     const card = document.createElement("article"); card.className = "asset-card";
     const img = document.createElement("img");
     img.loading = "lazy"; img.alt = item.title || "Openly licensed image";
-    img.src = item.thumbnail || item.url || "";
+    const thumbnailUrl = safeHttpUrl(item.thumbnail || item.url || "");
+    if (thumbnailUrl) img.src = thumbnailUrl;
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => { img.removeAttribute("src"); img.alt = "Preview unavailable"; img.style.background = "#edf0e8"; });
     const info = document.createElement("div"); info.className = "asset-info";
@@ -54,9 +78,21 @@
     const meta = document.createElement("div"); meta.className = "asset-meta";
     meta.textContent = "By " + (item.creator || "Unknown creator") + (item.source ? " · " + item.source : "");
     const links = document.createElement("div"); links.className = "asset-links";
-    const source = document.createElement("a"); source.href = item.foreign_landing_url || item.detail_url || "https://openverse.org/"; source.target = "_blank"; source.rel = "noopener"; source.textContent = "View source ↗";
-    const licenseLink = document.createElement("a"); licenseLink.href = item.license_url || "https://creativecommons.org/share-your-work/cclicenses/"; licenseLink.target = "_blank"; licenseLink.rel = "noopener"; licenseLink.textContent = "License ↗";
-    links.append(source, licenseLink);
+    const sourceUrl = safeHttpUrl(item.foreign_landing_url || item.detail_url || "https://openverse.org/");
+    const licenseUrl = safeHttpUrl(item.license_url || "https://creativecommons.org/share-your-work/cclicenses/");
+    if (sourceUrl) {
+      const source = document.createElement("a"); source.href = sourceUrl; source.target = "_blank"; source.rel = "noopener noreferrer"; source.textContent = "View source ↗"; links.appendChild(source);
+    }
+    if (licenseUrl) {
+      const licenseLink = document.createElement("a"); licenseLink.href = licenseUrl; licenseLink.target = "_blank"; licenseLink.rel = "noopener noreferrer"; licenseLink.textContent = "License ↗"; links.appendChild(licenseLink);
+    }
+    const attribution = [item.title || "Untitled work", "by " + (item.creator || "Unknown creator"), String(item.license || "License not specified").toUpperCase() + (item.license_version ? " " + item.license_version : ""), sourceUrl || "Source unavailable"].join(" — ");
+    const copy = document.createElement("button"); copy.type = "button"; copy.className = "copy-attribution"; copy.textContent = "Copy attribution";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(attribution); copy.textContent = "Copied ✓"; }
+      catch { copy.textContent = "Copy unavailable"; }
+    });
+    links.appendChild(copy);
     info.append(license, title, meta, links); card.append(img, info); return card;
   }
 
