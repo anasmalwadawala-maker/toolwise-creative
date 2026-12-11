@@ -1,50 +1,50 @@
 # Toolwise Creative
 
-A separate, mobile-first creative asset discovery and browser-based design tools prototype.
+A separate, mobile-first creative workspace prototype with browser-based design utilities and links to external asset libraries.
 
-## Prototype features
+## What works today
 
-- **Open media discovery:** image search through Openverse, with Wikimedia Commons as a fallback when Openverse is unavailable. Creator, source, license and source-page links are shown for each result.
-- **Image workshop:** local image resize and PNG/JPEG/WebP export using the browser Canvas API.
+- **Asset discovery links:** turn a search phrase into ordinary website search links for Openverse and Wikimedia Commons. The visitor opens the provider's site to browse its results.
+- **Image workshop:** resize and export a local image as PNG, JPEG or WebP using the browser Canvas API.
 - **Wallpaper maker:** create gradient wallpapers with custom text at phone, desktop and 2K canvas sizes.
-- **Colour lab:** shuffle palettes and copy individual or complete HEX sets.
+- **Colour lab:** choose from built-in palettes and copy individual HEX values or a full palette.
 - **SVG shape studio:** create and download simple editable SVG shapes.
-- **Resource directory:** links to Openverse, Tabler Icons, Google Fonts and ComfyUI.
+- **Resource directory:** links to Tabler Icons, Google Fonts, Openverse and ComfyUI.
+
+## Important scope: this is not a stock-media generator
+
+The current prototype does **not** generate stock photos, videos, fonts, templates, 4K/8K AI images, or a hosted asset catalogue. It provides a few local design utilities and outbound links to independent libraries. AI generation and upscaling are roadmap items only.
 
 ## Run locally
 
-Open `index.html` in a modern browser, or serve the folder with any static HTTP server. No build step or package installation is required.
+Open `index.html` in a modern browser, or serve this folder with any static HTTP server. No build step or package installation is required for normal use. The automated browser test uses Playwright in CI.
 
-## Asset discovery and media notes
+## Asset licensing and attribution
 
-- Asset discovery does not call any external API and does not require API keys.
-- Search terms are converted into ordinary website search links for Openverse and Wikimedia Commons. Visitors open those sites directly and view their results there.
-- Toolwise Creative does not fetch, host or redistribute search-result media.
-- Review each original file page, licence terms and attribution requirements before reuse, especially for commercial projects.
-- The availability, search features and terms of those external websites are controlled by their respective providers.
+- Toolwise Creative does not fetch, host, or redistribute search-result media.
+- Search phrases are placed in normal website search URLs. No Openverse or Wikimedia API is called by the app.
+- Open each asset's original file page and check its exact licence, attribution, modification and commercial-use requirements before using it.
+- Do not assume every item on a library website has the same licence. Follow the licence attached to the individual file.
+- External websites control their own availability, search behaviour and terms.
 
-## Privacy and processing
+## Privacy and local processing
 
-Image resizing, conversion, wallpaper generation and SVG creation happen locally in the visitor's browser. The selected local image is not uploaded by these tools. Opening a search provider sends the search query to that provider's website only after the visitor taps its search link.
+Image resizing/conversion, wallpaper rendering, palette display and SVG creation run in the visitor's browser. The selected image file is not uploaded by these utilities. When a visitor opens an external library link, that provider receives the search phrase as part of the normal website request. The page also loads web fonts from Google Fonts.
+
+## Quality checks
+
+GitHub Actions currently checks JavaScript syntax, required page structure, the no-API rule, and a mobile Chromium smoke test. The browser test checks a 390px mobile viewport, outbound library search links, absence of the known API endpoints, wallpaper PNG export and SVG export.
+
+Automated CI is not a substitute for manual testing on a real Android handset, across browsers, or with a range of image formats and file sizes. Those checks remain outstanding.
 
 ## Project guardrails
 
-- ₹0 budget; no paid APIs, hosting, GPU, or subscriptions.
-- This repository is separate from Toolwise Daily.
-- Preserve Toolwise Daily and its existing 50 tools.
-- No production deployment, live-site changes or public launch without separate approval.
-- AI Studio is roadmap-only until a genuinely free and reliable inference route is verified.
+- ₹0 budget: no paid APIs, hosting, GPU, or subscriptions.
+- No API calls from the asset-discovery feature.
+- This repository is separate from Toolwise Daily. Preserve Toolwise Daily and its existing 50 tools.
+- No production deployment, live-site changes, PR merge or public launch without separate approval.
+- AI Studio remains roadmap-only until a genuinely free, reliable and licence-safe implementation is verified.
 
 ## Current status
 
-Early prototype. Automated checks cover JavaScript syntax, essential HTML structure, mobile browser layout, website search links, and the absence of external API requests. Manual browser testing is still required, especially on Android, and API availability must be verified in the target environment.
-
-
-## Verification notes (12 December 2026)
-
-- GitHub Actions static quality workflow passed after the initial prototype and after the search-hardening changes.
-- JavaScript syntax and required HTML/CSS hooks are checked in CI.
-- A source-level selector audit found no missing HTML IDs.
-- **Android device testing has not been performed.** Responsive CSS is present, but a real handset/browser pass is still required.
-- **Openverse live API reliability is not yet approved for production.** Public issue reports describe search timeouts and backend/search failures, including [#5649](https://github.com/WordPress/openverse/issues/5649) and [#5847](https://github.com/WordPress/openverse/issues/5847). The prototype uses a 15-second request timeout, stale-search protection, rate-limit messaging and an outbound Openverse fallback. A passing CI run does not prove that the live API is currently healthy.
-- Before launch, perform real-device tests and a bounded live API check from the intended hosting/browser environment. Do not build a large asset catalogue or promise reliable stock search until this passes.
+Early prototype; not production-ready. Next priorities are real-device testing, broader image-export edge-case tests, accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
