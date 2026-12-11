@@ -33,7 +33,7 @@ Image resizing/conversion, wallpaper rendering, palette display and SVG creation
 
 ## Quality checks
 
-GitHub Actions currently checks JavaScript syntax, required page structure, the no-API rule, and a mobile Chromium smoke test. The browser test checks a 390px mobile viewport, outbound library search links, absence of the known API endpoints, wallpaper PNG export and SVG export.
+GitHub Actions currently checks JavaScript syntax, required page structure, the no-API rule, and a mobile Chromium smoke test. The browser test checks a 390px mobile viewport, outbound library search links, absence of the known API endpoints, clear-search behaviour, empty and successful wallpaper creation, local image validation/replacement, PNG/JPEG/WebP export, dimension limits and SVG export.
 
 Automated CI is not a substitute for manual testing on a real Android handset, across browsers, or with a range of image formats and file sizes. Those checks remain outstanding.
 
@@ -47,4 +47,4 @@ Automated CI is not a substitute for manual testing on a real Android handset, a
 
 ## Current status
 
-Early prototype; not production-ready. Next priorities are real-device testing, broader image-export edge-case tests, accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
+Early prototype; not production-ready. Next priorities are real-device testing, real Android handset testing, cross-browser checks (especially mobile Safari), deeper accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
