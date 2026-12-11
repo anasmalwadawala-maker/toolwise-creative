@@ -40,3 +40,10 @@ jobs:
           if (!css.includes('@media(max-width:700px)')) throw new Error('Missing mobile layout breakpoint');
           console.log('Static structure checks passed.');
           NODE
+
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run mobile browser smoke tests
+        run: node tests/mobile-smoke.cjs
