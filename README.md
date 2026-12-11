@@ -4,7 +4,7 @@ A separate, mobile-first creative asset discovery and browser-based design tools
 
 ## Prototype features
 
-- **Open media discovery:** image search through the Openverse API, with creator, source, license and source-page links shown for each result.
+- **Open media discovery:** image search through Openverse, with Wikimedia Commons as a fallback when Openverse is unavailable. Creator, source, license and source-page links are shown for each result.
 - **Image workshop:** local image resize and PNG/JPEG/WebP export using the browser Canvas API.
 - **Wallpaper maker:** create gradient wallpapers with custom text at phone, desktop and 2K canvas sizes.
 - **Colour lab:** shuffle palettes and copy individual or complete HEX sets.
@@ -17,7 +17,10 @@ Open `index.html` in a modern browser, or serve the folder with any static HTTP 
 
 ## API and media notes
 
-- Image discovery uses the anonymous Openverse endpoint: `https://api.openverse.org/v1/images/`.
+- Image discovery first uses the anonymous Openverse endpoint: `https://api.openverse.org/v1/images/`.
+- If Openverse errors or rate-limits, the app attempts a bounded search through the Wikimedia Commons API (`https://commons.wikimedia.org/w/api.php`).
+- The Wikimedia fallback is a separate source, not a mirror of Openverse. Its per-file license metadata is displayed; review the original file page and license before reuse.
+- The automated browser test mocks both providers. It verifies fallback behaviour but does not establish that either live API is currently reachable from every visitor network.
 - Openverse may rate-limit or temporarily fail. The interface handles errors and provides a link to continue searching on Openverse.
 - The prototype only searches images. Video search and AI generation are not implemented.
 - Each result links to its source and license. A result appearing in search does **not** guarantee that every use is permitted. Review the original license and attribution requirements before publishing or commercial use.
