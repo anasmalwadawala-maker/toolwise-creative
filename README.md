@@ -33,7 +33,7 @@ Image resizing/conversion, wallpaper rendering, palette display and SVG creation
 
 ## Quality checks
 
-GitHub Actions currently checks JavaScript syntax, required page structure, the no-API rule, and a mobile Chromium smoke test. The browser test checks a 390px mobile viewport, outbound library search links, absence of the known API endpoints, clear-search behaviour, empty and successful wallpaper creation, local image validation/replacement, PNG/JPEG/WebP export, dimension limits and SVG export.
+GitHub Actions currently checks JavaScript syntax, required page structure, the no-API rule, and a mobile Chromium smoke test. The browser test checks 320px, 360px, 390px, 768px and 1024px layouts, outbound library search links, absence of the known API endpoints, clear-search behaviour, empty and successful wallpaper creation, local image validation/replacement, PNG/JPEG/WebP export, dimension limits and SVG export.
 
 Automated CI is not a substitute for manual testing on a real Android handset, across browsers, or with a range of image formats and file sizes. Those checks remain outstanding.
 
@@ -48,3 +48,13 @@ Automated CI is not a substitute for manual testing on a real Android handset, a
 ## Current status
 
 Early prototype; not production-ready. Next priorities are real-device testing, real Android handset testing, cross-browser checks (especially mobile Safari), deeper accessibility review, clearer asset attribution guidance, and a validated hosting/monetization plan that does not require paid services.
+
+
+## Zero-cost hosting and responsible monetization research
+
+- **Hosting candidate: Cloudflare Pages Free** for this static, browser-only app. Cloudflare documents Pages as available on all plans and lists free-plan build limits; static asset requests are free and unlimited. No Functions, Workers API, database, or paid add-on is required for the current prototype. Hosting has not been connected or deployed.
+- **Do not assume GitHub Pages is suitable for a commercial launch:** GitHub's policy says Pages is not intended or allowed as free hosting for an online business or a site primarily directed at commercial transactions or commercial SaaS.
+- **Monetization is not ready:** AdSense requires original, high-quality content and site ownership; sites that are mostly media or still under construction may be rejected. Build useful original tutorials, design guides, licence explainers and tool documentation first; then measure genuine traffic and revisit eligibility.
+- Potential halal-conscious revenue routes to research later: clearly disclosed affiliate links to permissible design tools, original digital templates/packs with clear licences, and relevant sponsorships. Avoid interest-based finance, gambling, adult, alcohol, nicotine, deceptive downloads, and unlicensed asset resale.
+- No revenue is guaranteed. Do not add ads, affiliate tracking, cookies, analytics, paid services, or external API integrations without a separate review.
+- **Launch remains approval-gated:** first complete real-device testing, privacy/legal pages, licensing workflow, accessibility checks, performance checks, and hosting configuration; obtain separate approval before any public deployment.
