@@ -63,6 +63,12 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
     const imageInfo = await page.locator("#file-name").innerText();
     if (!imageInfo.includes("2 × 2")) throw new Error("Local image dimensions were not detected: " + imageInfo);
+    // A rejected replacement must invalidate the previously loaded image.
+    await page.locator("#image-file").setInputFiles({ name: "replacement.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") });
+    if (!(await page.locator("#image-controls").evaluate(el => el.classList.contains("hidden")))) throw new Error("Rejected replacement left old image controls enabled");
+    if (!(await page.locator("#image-status").innerText()).includes("Please choose a PNG")) throw new Error("Rejected replacement status was not shown");
+    await page.locator("#image-file").setInputFiles({ name: "tiny-test.png", mimeType: "image/png", buffer: tinyPng });
+    await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
     for (const [format, extension] of [["image/png", ".png"], ["image/jpeg", ".jpg"], ["image/webp", ".webp"]]) {
       await page.locator("#image-format").selectOption(format);
       const imageDownload = page.waitForEvent("download");
