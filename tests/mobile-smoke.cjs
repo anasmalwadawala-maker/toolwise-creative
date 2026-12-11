@@ -22,19 +22,32 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const failures = [];
   page.on("pageerror", error => failures.push(error.message));
-  await page.route("https://api.openverse.org/v1/images/**", route => route.fulfill({
+  await page.route("https://api.openverse.org/v1/images/**", route => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get("q") === "fallback test") return route.fulfill({ status: 503, body: "Temporary error" });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ results: [{
+        title: "Test temple photo",
+        creator: "Test creator",
+        source: "Test source",
+        license: "by",
+        license_version: "4.0",
+        license_url: "https://creativecommons.org/licenses/by/4.0/",
+        foreign_landing_url: "https://example.org/source",
+        thumbnail: "https://example.org/thumb.jpg"
+      }] })
+    });
+  });
+  await page.route("https://commons.wikimedia.org/**", route => route.fulfill({
     status: 200,
     contentType: "application/json",
-    body: JSON.stringify({ results: [{
-      title: "Test temple photo",
-      creator: "Test creator",
-      source: "Test source",
-      license: "by",
-      license_version: "4.0",
-      license_url: "https://creativecommons.org/licenses/by/4.0/",
-      foreign_landing_url: "https://example.org/source",
-      thumbnail: "https://example.org/thumb.jpg"
-    }] })
+    body: JSON.stringify({ query: { pages: { "123": {
+      title: "File:Wikimedia fallback image.jpg",
+      imageinfo: [{ thumburl: "https://upload.wikimedia.org/test.jpg", descriptionurl: "https://commons.wikimedia.org/wiki/File:Wikimedia_fallback_image.jpg",
+        extmetadata: { Artist: { value: "Test Commons creator" }, LicenseShortName: { value: "CC BY-SA 4.0" }, LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0/" } } }]
+    } } } })
   }));
   try {
     await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
@@ -51,6 +64,11 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.getByText("Test temple photo").waitFor({ timeout: 5000 });
     await page.getByText("Copy attribution").waitFor();
     if (!(await page.locator(".asset-card a").count())) throw new Error("Source/license links missing");
+
+    await page.locator("#asset-query").fill("fallback test");
+    await page.locator("#search-button").click();
+    await page.getByText("Wikimedia fallback image.jpg").waitFor({ timeout: 5000 });
+    await page.getByText(/results from Wikimedia Commons/).waitFor();
 
     await page.locator("#wallpaper-text").fill("Mobile test wallpaper");
     const wallpaperDownload = page.waitForEvent("download");
