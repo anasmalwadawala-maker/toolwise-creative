@@ -73,7 +73,7 @@
   let sourceImage = null; let sourceUrl = "";
   $("#image-file").addEventListener("change", (event) => {
     const file = event.target.files && event.target.files[0]; if (!file) return;
-    if (!file.type.startsWith("image/")) { $("#image-status").textContent = "Please choose a valid image file."; return; }
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"].includes(file.type)) { $("#image-status").textContent = "Please choose a PNG, JPEG, WebP, GIF or AVIF image."; event.target.value = ""; return; }
     if (file.size > 25 * 1024 * 1024) { $("#image-status").textContent = "Please choose an image under 25 MB."; return; }
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     sourceUrl = URL.createObjectURL(file);
@@ -170,6 +170,8 @@
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" }); const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "toolwise-shape.svg"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+
+  window.addEventListener("pagehide", () => { if (sourceUrl) URL.revokeObjectURL(sourceUrl); });
 
   renderPalette(); updateWallpaperPreview(); updateShape();
 })();
