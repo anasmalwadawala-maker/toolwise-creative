@@ -19,6 +19,49 @@
     }
   }
 
+  function plainText(value) {
+    return String(value || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\\s+/g, " ").trim().slice(0, 240);
+  }
+
+  async function searchWikimedia(query, license, signal) {
+    const params = new URLSearchParams({
+      action: "query", generator: "search", gsrsearch: query,
+      gsrnamespace: "6", gsrlimit: "12", prop: "imageinfo",
+      iiprop: "url|extmetadata", iiurlwidth: "480", format: "json", origin: "*"
+    });
+    const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+      headers: { Accept: "application/json" }, signal
+    });
+    if (!response.ok) throw new Error("Wikimedia Commons returned " + response.status);
+    const data = await response.json();
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    const items = pages.map((page) => {
+      const info = page.imageinfo && page.imageinfo[0];
+      const meta = info && info.extmetadata ? info.extmetadata : {};
+      const licenseName = plainText(meta.LicenseShortName && meta.LicenseShortName.value) || "License not specified";
+      return {
+        title: plainText(page.title).replace(/^File:/, ""),
+        creator: plainText(meta.Artist && meta.Artist.value) || "Unknown creator",
+        source: "Wikimedia Commons",
+        license: licenseName,
+        license_version: "",
+        license_url: safeHttpUrl(meta.LicenseUrl && meta.LicenseUrl.value) || "https://commons.wikimedia.org/wiki/Commons:Licensing",
+        foreign_landing_url: safeHttpUrl(info && info.descriptionurl),
+        thumbnail: safeHttpUrl(info && (info.thumburl || info.url))
+      };
+    }).filter((item) => item.thumbnail && item.foreign_landing_url);
+    if (license) {
+      const wanted = license.toLowerCase();
+      return items.filter((item) => {
+        const value = item.license.toLowerCase();
+        if (wanted === "pdm") return value.includes("public domain");
+        if (wanted === "cc0") return value.includes("cc0");
+        return value.includes("cc by-sa") || value.includes("cc-by-sa") ? wanted === "by-sa" : value.includes("cc by") || value.includes("cc-by") ? wanted === "by" : false;
+      });
+    }
+    return items;
+  }
+
   let activeSearch = 0;
   async function searchAssets(query) {
     const clean = query.trim().slice(0, 200);
@@ -33,23 +76,36 @@
       const params = new URLSearchParams({ q: clean, page_size: "12" });
       const license = $("#license-filter").value;
       if (license) params.set("license", license);
-      const response = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { Accept: "application/json" }, signal: controller.signal });
+      let items = [];
+      let provider = "Openverse";
+      try {
+        const response = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { Accept: "application/json" }, signal: controller.signal });
+        if (searchId !== activeSearch) return;
+        if (response.status === 429) throw new Error("RATE_LIMIT");
+        if (!response.ok) throw new Error("Openverse returned " + response.status);
+        const data = await response.json();
+        items = Array.isArray(data.results) ? data.results : [];
+      } catch (openverseError) {
+        if (searchId !== activeSearch) return;
+        provider = "Wikimedia Commons";
+        setStatus("Openverse is unavailable. Trying Wikimedia Commons…");
+        const fallbackController = new AbortController();
+        const fallbackTimeout = setTimeout(() => fallbackController.abort(), 12000);
+        try {
+          items = await searchWikimedia(clean, license, fallbackController.signal);
+        } finally {
+          clearTimeout(fallbackTimeout);
+        }
+      }
       if (searchId !== activeSearch) return;
-      if (response.status === 429) throw new Error("RATE_LIMIT");
-      if (!response.ok) throw new Error("Openverse returned " + response.status);
-      const data = await response.json();
-      if (searchId !== activeSearch) return;
-      const items = Array.isArray(data.results) ? data.results : [];
-      if (!items.length) { setStatus("No results found. Try a broader search term."); return; }
-      setStatus(items.length + " results found. Open each source and check its license before reuse.");
+      if (!items.length) { setStatus("No results found from " + provider + ". Try a broader search term."); return; }
+      setStatus(items.length + " results from " + provider + ". Open each source and check its license before reuse.");
       items.forEach((item) => results.appendChild(createAssetCard(item)));
     } catch (error) {
       if (searchId !== activeSearch) return;
-      const message = error.message === "RATE_LIMIT"
-        ? "Openverse is limiting requests right now. Wait a little before searching again."
-        : error.name === "AbortError"
-          ? "The search took too long. Check your connection and try again."
-          : "The open media search is temporarily unavailable. Try again later or browse Openverse directly.";
+      const message = error.name === "AbortError"
+        ? "Both image sources took too long. Check your connection and try again."
+        : "Openverse and Wikimedia Commons are temporarily unavailable. Try again later.";
       setStatus(message, "error");
       const link = document.createElement("a");
       link.href = "https://openverse.org/search/image?q=" + encodeURIComponent(clean);
