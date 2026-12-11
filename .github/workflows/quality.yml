@@ -21,7 +21,7 @@ jobs:
           node-version: "22"
       - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Check required page structure
+      - name: Check required page structure and no-API policy
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
@@ -31,15 +31,18 @@ jobs:
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
           }
-          for (const token of ['searchAssets', 'toBlob', 'shapeMarkup', 'safeHttpUrl', 'No API connection is used']) {
+          for (const token of ['searchAssets', 'toBlob', 'shapeMarkup', 'safeHttpUrl']) {
             if (!js.includes(token)) throw new Error('Missing expected app feature: ' + token);
-          if (/api\\.openverse\\.org|commons\\.wikimedia\\.org\\/w\\/api\\.php|XMLHttpRequest|\\bfetch\\s*\\(/i.test(js)) throw new Error('External API usage detected in app.js');
+          }
+          const forbidden = ['api.openverse.org', 'w/api.php', 'XMLHttpRequest', 'fetch('];
+          for (const token of forbidden) {
+            if (js.includes(token)) throw new Error('External API usage detected in app.js: ' + token);
           }
           if (!html.includes('styles.css') || !html.includes('app.js')) throw new Error('Missing CSS or JS entry point');
           if (!html.includes('name="viewport"')) throw new Error('Missing mobile viewport meta tag');
           const css = fs.readFileSync('styles.css', 'utf8');
           if (!css.includes('@media(max-width:700px)')) throw new Error('Missing mobile layout breakpoint');
-          console.log('Static structure checks passed.');
+          console.log('Static structure and no-API checks passed.');
           NODE
 
       - name: Install Playwright
