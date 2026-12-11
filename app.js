@@ -72,30 +72,53 @@
 
   let sourceImage = null; let sourceUrl = "";
   $("#image-file").addEventListener("change", (event) => {
-    const file = event.target.files && event.target.files[0]; if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"].includes(file.type)) { $("#image-status").textContent = "Please choose a PNG, JPEG, WebP, GIF or AVIF image."; event.target.value = ""; return; }
-    if (file.size > 25 * 1024 * 1024) { $("#image-status").textContent = "Please choose an image under 25 MB."; return; }
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    sourceImage = null;
+    $("#image-controls").classList.add("hidden");
+    $("#file-name").textContent = "No image selected";
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
-    sourceUrl = URL.createObjectURL(file);
+    sourceUrl = "";
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"].includes(file.type)) {
+      $("#image-status").textContent = "Please choose a PNG, JPEG, WebP, GIF or AVIF image.";
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      $("#image-status").textContent = "Please choose an image under 25 MB.";
+      event.target.value = "";
+      return;
+    }
+    const imageUrl = URL.createObjectURL(file);
+    sourceUrl = imageUrl;
     const image = new Image();
     image.onload = () => {
+      if (sourceUrl !== imageUrl) return;
       if (image.naturalWidth * image.naturalHeight > 40000000) {
         sourceImage = null;
-        URL.revokeObjectURL(sourceUrl);
+        URL.revokeObjectURL(imageUrl);
         sourceUrl = "";
-        $("#image-controls").classList.add("hidden");
         $("#image-status").textContent = "This image is too large for safe browser processing. Choose an image with 40 million pixels or fewer.";
         event.target.value = "";
         return;
       }
-      sourceImage = image; $("#image-controls").classList.remove("hidden");
+      sourceImage = image;
+      $("#image-controls").classList.remove("hidden");
       $("#file-name").textContent = file.name + " · " + image.naturalWidth + " × " + image.naturalHeight;
-      $("#image-width").value = image.naturalWidth; $("#image-height").value = image.naturalHeight;
+      $("#image-width").value = image.naturalWidth;
+      $("#image-height").value = image.naturalHeight;
       $("#image-width").dataset.ratio = image.naturalWidth / image.naturalHeight;
       $("#image-status").textContent = "Ready. Processing happens locally in your browser.";
     };
-    image.onerror = () => { $("#image-status").textContent = "This image could not be opened."; };
-    image.src = sourceUrl;
+    image.onerror = () => {
+      if (sourceUrl !== imageUrl) return;
+      URL.revokeObjectURL(imageUrl);
+      sourceUrl = "";
+      sourceImage = null;
+      event.target.value = "";
+      $("#image-status").textContent = "This image could not be opened.";
+    };
+    image.src = imageUrl;
   });
   $("#image-width").addEventListener("input", () => {
     if ($("#keep-ratio").checked && $("#image-width").dataset.ratio) $("#image-height").value = Math.max(1, Math.round(Number($("#image-width").value) / Number($("#image-width").dataset.ratio)));
