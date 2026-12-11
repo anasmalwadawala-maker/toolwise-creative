@@ -36,6 +36,13 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     }));
     if (layout.pageWidth > layout.viewport) throw new Error("Mobile layout overflows horizontally: " + JSON.stringify(layout));
     if (!layout.heroHeading?.includes("big ideas")) throw new Error("Hero heading did not render");
+    for (const width of [320, 360, 768, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      if (overflow) throw new Error("Responsive layout overflows at " + width + "px");
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (!(await page.locator("#asset-query").getAttribute("aria-label"))) throw new Error("Asset search input lacks an accessible label");
 
     await page.locator("#asset-query").fill("temple architecture");
     await page.locator("#search-button").click();
@@ -93,6 +100,7 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.locator("#download-svg").click();
     const svg = await svgDownload;
     if (!svg.suggestedFilename().endsWith(".svg")) throw new Error("Shape export did not produce SVG");
+    if (!(await page.locator("#svg-status").innerText()).includes("SVG downloaded")) throw new Error("SVG download status was not announced");
 
     if (failures.length) throw new Error("Browser runtime errors: " + failures.join("; "));
     console.log("Mobile Chromium smoke tests passed:", JSON.stringify(layout));
