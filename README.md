@@ -62,4 +62,7 @@ Early prototype; not production-ready. Next priorities are real Android handset 
 
 ## On-page privacy and licence guidance
 
-The interface now includes a privacy and licensing section. It explains local file processing, outbound search query sharing, the absence of accounts/cookies/analytics/ad trackers, and the need to verify each individual asset's licence. This is a prototype disclosure, not a substitute for legal advice or a final jurisdiction-specific privacy policy.
+The interface now includes a privacy and licensing section inside the main page landmark, reachable from the main navigation. It explains local file processing, outbound search query sharing, the absence of accounts/cookies/analytics/ad trackers, and the need to verify each individual asset's licence. This is a prototype disclosure, not a substitute for legal advice or a final jurisdiction-specific privacy policy.
+
+
+The automated browser suite also verifies that the privacy/licensing content is inside the main landmark and reachable from navigation. Wallpaper text rendering uses the system font stack rather than depending on an externally loaded font.
