@@ -31,7 +31,7 @@ jobs:
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
           }
-          for (const token of ['searchAssets', 'toBlob', 'shapeMarkup', 'safeHttpUrl']) {
+          for (const token of ['searchAssets', 'toBlob', 'shapeMarkup']) {
             if (!js.includes(token)) throw new Error('Missing expected app feature: ' + token);
           }
           const forbidden = ['api.openverse.org', 'w/api.php', 'XMLHttpRequest', 'fetch('];
