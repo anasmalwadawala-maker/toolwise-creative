@@ -1,0 +1,39 @@
+name: Prototype quality checks
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check required page structure
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('app.js', 'utf8');
+          const required = ['id="asset-results"', 'id="image-file"', 'id="download-wallpaper"', 'id="download-svg"', 'id="palette"'];
+          for (const token of required) {
+            if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
+          }
+          for (const token of ['searchAssets', 'createAssetCard', 'toBlob', 'shapeMarkup']) {
+            if (!js.includes(token)) throw new Error('Missing expected app feature: ' + token);
+          }
+          if (!html.includes('styles.css') || !html.includes('app.js')) throw new Error('Missing CSS or JS entry point');
+          console.log('Static structure checks passed.');
+          NODE
