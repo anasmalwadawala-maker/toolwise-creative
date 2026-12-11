@@ -39,3 +39,13 @@ Image resizing, conversion, wallpaper generation and SVG creation happen locally
 ## Current status
 
 Early prototype. Automated checks cover JavaScript syntax and essential HTML structure. Manual browser testing is still required, especially on Android, and API availability must be verified in the target environment.
+
+
+## Verification notes (12 December 2026)
+
+- GitHub Actions static quality workflow passed after the initial prototype and after the search-hardening changes.
+- JavaScript syntax and required HTML/CSS hooks are checked in CI.
+- A source-level selector audit found no missing HTML IDs.
+- **Android device testing has not been performed.** Responsive CSS is present, but a real handset/browser pass is still required.
+- **Openverse live API reliability is not yet approved for production.** Public issue reports describe search timeouts and backend/search failures, including [#5649](https://github.com/WordPress/openverse/issues/5649) and [#5847](https://github.com/WordPress/openverse/issues/5847). The prototype uses a 15-second request timeout, stale-search protection, rate-limit messaging and an outbound Openverse fallback. A passing CI run does not prove that the live API is currently healthy.
+- Before launch, perform real-device tests and a bounded live API check from the intended hosting/browser environment. Do not build a large asset catalogue or promise reliable stock search until this passes.
