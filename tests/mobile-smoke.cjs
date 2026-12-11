@@ -55,6 +55,8 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
 
     // Exercise local image upload and all supported export formats with a tiny generated PNG.
     const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQImWP8z8Dwn4GBgYGJAQoAHgQCAf8x9x8AAAAASUVORK5CYII=", "base64");
+    await page.locator("#image-file").setInputFiles({ name: "not-an-image.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") });
+    if (!(await page.locator("#image-status").innerText()).includes("Please choose a PNG")) throw new Error("Unsupported SVG upload was not rejected");
     await page.locator("#image-file").setInputFiles({ name: "tiny-test.png", mimeType: "image/png", buffer: tinyPng });
     await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
     const imageInfo = await page.locator("#file-name").innerText();
