@@ -57,6 +57,8 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQImWP8z8Dwn4GBgYGJAQoAHgQCAf8x9x8AAAAASUVORK5CYII=", "base64");
     await page.locator("#image-file").setInputFiles({ name: "not-an-image.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") });
     if (!(await page.locator("#image-status").innerText()).includes("Please choose a PNG")) throw new Error("Unsupported SVG upload was not rejected");
+    const rejectedStatusVisible = await page.locator("#image-status").evaluate(el => { const style = getComputedStyle(el); const rect = el.getBoundingClientRect(); return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0; });
+    if (!rejectedStatusVisible) throw new Error("Image upload error status is not visible to the user");
     await page.locator("#image-file").setInputFiles({ name: "tiny-test.png", mimeType: "image/png", buffer: tinyPng });
     await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
     const imageInfo = await page.locator("#file-name").innerText();
