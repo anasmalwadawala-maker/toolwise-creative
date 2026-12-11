@@ -165,13 +165,19 @@
     const text = $("#wallpaper-text").value.trim();
     if (!text) { $("#wallpaper-status").textContent = "Add a few words before creating your wallpaper."; return; }
     ctx.fillStyle = "#101b35"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const fontSize = Math.round(width * .075); ctx.font = "800 " + fontSize + "px Manrope, Arial, sans-serif";
-    const words = text.split(/\s+/); const lines = []; let line = "";
-    words.forEach((word) => { const test = line ? line + " " + word : word; if (ctx.measureText(test).width > width * .78 && line) { lines.push(line); line = word; } else line = test; });
-    if (line) lines.push(line);
-    const visibleLines = lines.slice(0, 6);
-    const lineHeight = fontSize * 1.2; const startY = height / 2 - ((visibleLines.length - 1) * lineHeight) / 2;
-    visibleLines.forEach((value, index) => ctx.fillText(value, width / 2, startY + index * lineHeight, width * .82));
+    let fontSize = Math.round(width * .075);
+    let lines = [];
+    const words = text.split(/\s+/);
+    const wrapText = () => {
+      ctx.font = "800 " + fontSize + "px Manrope, Arial, sans-serif";
+      lines = []; let line = "";
+      words.forEach((word) => { const test = line ? line + " " + word : word; if (ctx.measureText(test).width > width * .78 && line) { lines.push(line); line = word; } else line = test; });
+      if (line) lines.push(line);
+    };
+    wrapText();
+    while (lines.length > 6 && fontSize > 16) { fontSize -= 2; wrapText(); }
+    const lineHeight = fontSize * 1.2; const startY = height / 2 - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((value, index) => ctx.fillText(value, width / 2, startY + index * lineHeight, width * .82));
     canvas.toBlob((blob) => {
       if (!blob) { $("#wallpaper-status").textContent = "Wallpaper export failed. Try again or use another browser."; return; }
       const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -212,7 +218,9 @@
   $("#download-svg").addEventListener("click", () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 180 120">' + shapeMarkup($("#shape-type").value, $("#shape-color").value) + "</svg>";
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" }); const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "toolwise-shape.svg"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const a = document.createElement("a"); a.href = url; a.download = "toolwise-shape.svg";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("#svg-status").textContent = "SVG downloaded. You can edit it in an SVG-compatible design app.";
   });
 
   window.addEventListener("pagehide", () => { if (sourceUrl) URL.revokeObjectURL(sourceUrl); });
