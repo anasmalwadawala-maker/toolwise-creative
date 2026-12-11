@@ -45,6 +45,12 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     if (!(await page.locator("#asset-query").getAttribute("aria-label"))) throw new Error("Asset search input lacks an accessible label");
     if (await page.locator('link[href*="fonts.googleapis.com"]').count()) throw new Error("Unexpected third-party font request in the page markup");
     if (!(await page.locator('meta[name="viewport"]').count())) throw new Error("Responsive viewport metadata missing");
+    const skipLink = page.locator(".skip-link");
+    if (!(await skipLink.count())) throw new Error("Keyboard skip link is missing");
+    await skipLink.focus();
+    if (!(await skipLink.isVisible())) throw new Error("Keyboard skip link is not visible when focused");
+    if ((await skipLink.getAttribute("href")) !== "#main-content") throw new Error("Skip link does not target the main content landmark");
+    if (!(await page.locator("main#main-content").count())) throw new Error("Main content skip-link target is missing");
     if (!(await page.locator('a[href="#trust"]').count())) throw new Error("Privacy and licence section is not reachable from navigation");
     if (!(await page.locator('a[href="#trust"]').isVisible())) throw new Error("Privacy and licence navigation link is hidden on mobile");
     await page.locator("#hero-query").focus();
