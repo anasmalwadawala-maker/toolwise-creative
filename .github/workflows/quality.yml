@@ -31,8 +31,9 @@ jobs:
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
           }
-          for (const token of ['searchAssets', 'createAssetCard', 'toBlob', 'shapeMarkup', 'safeHttpUrl', 'Copy attribution', 'AbortController']) {
+          for (const token of ['searchAssets', 'toBlob', 'shapeMarkup', 'safeHttpUrl', 'No API connection is used']) {
             if (!js.includes(token)) throw new Error('Missing expected app feature: ' + token);
+          if (/api\\.openverse\\.org|commons\\.wikimedia\\.org\\/w\\/api\\.php|XMLHttpRequest|\\bfetch\\s*\\(/i.test(js)) throw new Error('External API usage detected in app.js');
           }
           if (!html.includes('styles.css') || !html.includes('app.js')) throw new Error('Missing CSS or JS entry point');
           if (!html.includes('name="viewport"')) throw new Error('Missing mobile viewport meta tag');
