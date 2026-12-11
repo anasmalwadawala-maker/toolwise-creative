@@ -31,9 +31,12 @@ jobs:
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
           }
-          for (const token of ['searchAssets', 'createAssetCard', 'toBlob', 'shapeMarkup']) {
+          for (const token of ['searchAssets', 'createAssetCard', 'toBlob', 'shapeMarkup', 'safeHttpUrl', 'Copy attribution', 'AbortController']) {
             if (!js.includes(token)) throw new Error('Missing expected app feature: ' + token);
           }
           if (!html.includes('styles.css') || !html.includes('app.js')) throw new Error('Missing CSS or JS entry point');
+          if (!html.includes('name="viewport"')) throw new Error('Missing mobile viewport meta tag');
+          const css = fs.readFileSync('styles.css', 'utf8');
+          if (!css.includes('@media(max-width:700px)')) throw new Error('Missing mobile layout breakpoint');
           console.log('Static structure checks passed.');
           NODE
