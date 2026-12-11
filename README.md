@@ -2,12 +2,40 @@
 
 A separate, mobile-first creative asset discovery and browser-based design tools prototype.
 
+## Prototype features
+
+- **Open media discovery:** image search through the Openverse API, with creator, source, license and source-page links shown for each result.
+- **Image workshop:** local image resize and PNG/JPEG/WebP export using the browser Canvas API.
+- **Wallpaper maker:** create gradient wallpapers with custom text at phone, desktop and 2K canvas sizes.
+- **Colour lab:** shuffle palettes and copy individual or complete HEX sets.
+- **SVG shape studio:** create and download simple editable SVG shapes.
+- **Resource directory:** links to Openverse, Tabler Icons, Google Fonts and ComfyUI.
+
+## Run locally
+
+Open `index.html` in a modern browser, or serve the folder with any static HTTP server. No build step or package installation is required.
+
+## API and media notes
+
+- Image discovery uses the anonymous Openverse endpoint: `https://api.openverse.org/v1/images/`.
+- Openverse may rate-limit or temporarily fail. The interface handles errors and provides a link to continue searching on Openverse.
+- The prototype only searches images. Video search and AI generation are not implemented.
+- Each result links to its source and license. A result appearing in search does **not** guarantee that every use is permitted. Review the original license and attribution requirements before publishing or commercial use.
+- Toolwise Creative does not host or redistribute the source media.
+- The Openverse API can change; check its current documentation before production use: https://api.openverse.org/v1/
+
+## Privacy and processing
+
+Image resizing, conversion, wallpaper generation and SVG creation happen locally in the visitor's browser. The selected local image is not uploaded by these tools. Searching the open media library sends the search query to Openverse.
+
 ## Project guardrails
+
 - ₹0 budget; no paid APIs, hosting, GPU, or subscriptions.
 - This repository is separate from Toolwise Daily.
 - Preserve Toolwise Daily and its existing 50 tools.
-- No production deployment or public launch without separate approval.
-- External media must retain creator, source, and license attribution.
+- No production deployment, live-site changes or public launch without separate approval.
+- AI Studio is roadmap-only until a genuinely free and reliable inference route is verified.
 
-## Status
-Prototype setup in progress. See the development branch for implementation.
+## Current status
+
+Early prototype. Automated checks cover JavaScript syntax and essential HTML structure. Manual browser testing is still required, especially on Android, and API availability must be verified in the target environment.
