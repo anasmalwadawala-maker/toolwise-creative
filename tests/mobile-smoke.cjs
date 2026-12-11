@@ -39,8 +39,8 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
 
     await page.locator("#asset-query").fill("temple architecture");
     await page.locator("#search-button").click();
-    await page.getByText("Openverse").waitFor({ timeout: 5000 });
-    await page.getByText("Wikimedia Commons").waitFor();
+    await page.locator("#asset-results .asset-title").filter({ hasText: "Openverse" }).first().waitFor({ timeout: 5000 });
+    await page.locator("#asset-results .asset-title").filter({ hasText: "Wikimedia Commons" }).first().waitFor();
     const searchLinks = await page.locator(".asset-card a").evaluateAll(links => links.map(link => link.href));
     if (!searchLinks.some(url => url.includes("openverse.org/search/image") && url.includes("temple%20architecture"))) throw new Error("Openverse website search link missing");
     if (!searchLinks.some(url => url.includes("commons.wikimedia.org") && url.includes("temple%20architecture"))) throw new Error("Wikimedia Commons website search link missing");
