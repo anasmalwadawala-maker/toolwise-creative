@@ -44,6 +44,9 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.setViewportSize({ width: 390, height: 844 });
     if (!(await page.locator("#asset-query").getAttribute("aria-label"))) throw new Error("Asset search input lacks an accessible label");
     if (await page.locator('link[href*="fonts.googleapis.com"]').count()) throw new Error("Unexpected third-party font request in the page markup");
+    if (!(await page.locator('meta[name="viewport"]').count())) throw new Error("Responsive viewport metadata missing");
+    if (!(await page.locator('a[href="#trust"]').count())) throw new Error("Privacy and licence section is not reachable from navigation");
+    if (!(await page.locator("main #trust").count())) throw new Error("Privacy and licensing section must be inside the main landmark");
     if (!(await page.locator("#trust").innerText()).includes("Privacy & your files")) throw new Error("Privacy guidance section missing");
     if (!(await page.locator("#trust").innerText()).includes("Asset licences & attribution")) throw new Error("Asset licence guidance missing");
 
