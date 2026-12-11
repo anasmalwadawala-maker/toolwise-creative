@@ -15,21 +15,17 @@ A separate, mobile-first creative asset discovery and browser-based design tools
 
 Open `index.html` in a modern browser, or serve the folder with any static HTTP server. No build step or package installation is required.
 
-## API and media notes
+## Asset discovery and media notes
 
-- Image discovery first uses the anonymous Openverse endpoint: `https://api.openverse.org/v1/images/`.
-- If Openverse errors or rate-limits, the app attempts a bounded search through the Wikimedia Commons API (`https://commons.wikimedia.org/w/api.php`).
-- The Wikimedia fallback is a separate source, not a mirror of Openverse. Its per-file license metadata is displayed; review the original file page and license before reuse.
-- The automated browser test mocks both providers. It verifies fallback behaviour but does not establish that either live API is currently reachable from every visitor network.
-- Openverse may rate-limit or temporarily fail. The interface handles errors and provides a link to continue searching on Openverse.
-- The prototype only searches images. Video search and AI generation are not implemented.
-- Each result links to its source and license. A result appearing in search does **not** guarantee that every use is permitted. Review the original license and attribution requirements before publishing or commercial use.
-- Toolwise Creative does not host or redistribute the source media.
-- The Openverse API can change; check its current documentation before production use: https://api.openverse.org/v1/
+- Asset discovery does not call any external API and does not require API keys.
+- Search terms are converted into ordinary website search links for Openverse and Wikimedia Commons. Visitors open those sites directly and view their results there.
+- Toolwise Creative does not fetch, host or redistribute search-result media.
+- Review each original file page, licence terms and attribution requirements before reuse, especially for commercial projects.
+- The availability, search features and terms of those external websites are controlled by their respective providers.
 
 ## Privacy and processing
 
-Image resizing, conversion, wallpaper generation and SVG creation happen locally in the visitor's browser. The selected local image is not uploaded by these tools. Searching the open media library sends the search query to Openverse.
+Image resizing, conversion, wallpaper generation and SVG creation happen locally in the visitor's browser. The selected local image is not uploaded by these tools. Opening a search provider sends the search query to that provider's website only after the visitor taps its search link.
 
 ## Project guardrails
 
@@ -41,7 +37,7 @@ Image resizing, conversion, wallpaper generation and SVG creation happen locally
 
 ## Current status
 
-Early prototype. Automated checks cover JavaScript syntax and essential HTML structure. Manual browser testing is still required, especially on Android, and API availability must be verified in the target environment.
+Early prototype. Automated checks cover JavaScript syntax, essential HTML structure, mobile browser layout, website search links, and the absence of external API requests. Manual browser testing is still required, especially on Android, and API availability must be verified in the target environment.
 
 
 ## Verification notes (12 December 2026)
