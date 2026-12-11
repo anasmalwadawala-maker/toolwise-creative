@@ -6,16 +6,14 @@
   <meta name="theme-color" content="#101b35">
   <meta name="description" content="Discover openly licensed creative media and use free browser-based design tools.">
   <title>Toolwise Creative — Make room for ideas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- System fonts only: no third-party font request is made by default. -->
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Toolwise Creative home"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#discover">Discover</a><a href="#studio">Studio</a><a href="#resources">Resources</a>
+      <a href="#discover">Discover</a><a href="#studio">Studio</a><a href="#resources">Resources</a><a href="#trust">Privacy & licences</a>
     </nav>
     <a class="top-cta" href="#discover">Explore assets <span aria-hidden="true">↗</span></a>
   </header>
@@ -115,7 +113,15 @@
     </section>
   </main>
 
-  <footer><a class="brand" href="#"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a><p>Make something meaningful. Check every license before you publish.</p><span>Independent prototype · ₹0-first · No production deployment</span></footer>
+    <section id="trust" class="section trust-section">
+      <div class="section-head"><div><div class="eyebrow">USE WITH CONFIDENCE</div><h2>Clear rules. <em>Creative freedom.</em></h2><p>Understand what happens to your files and how to reuse creative assets responsibly.</p></div></div>
+      <div class="trust-grid">
+        <article class="trust-card"><h3>Privacy & your files</h3><p>Image conversion, wallpaper creation, colour palettes and SVG generation happen inside your browser. The selected image is not uploaded by these tools. This prototype does not use accounts, cookies, analytics, advertising trackers or a server-side upload service.</p><p>When you choose to open an external library, your browser visits that provider and sends the search phrase in the URL. The provider may process your visit under its own privacy policy. This page uses system fonts and does not request Google Fonts.</p></article>
+        <article class="trust-card"><h3>Asset licences & attribution</h3><p>Search results are not automatically free for every use. Open each original asset page and confirm the exact licence, creator, attribution wording, commercial-use permission and modification rules.</p><p>Keep a record of the source URL, creator, licence name/version and date checked. Do not remove watermarks, resell unmodified assets as your own, or use an asset when its rights are unclear.</p><p>Toolwise Creative does not host or redistribute library media.</p></article>
+      </div>
+    </section>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a><p>Make something meaningful. Check every licence before you publish.</p><span>Independent prototype · ₹0-first · No production deployment</span></footer>
   <script src="app.js"></script>
 </body>
 </html>
