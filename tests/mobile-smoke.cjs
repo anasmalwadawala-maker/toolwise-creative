@@ -46,6 +46,10 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     if (await page.locator('link[href*="fonts.googleapis.com"]').count()) throw new Error("Unexpected third-party font request in the page markup");
     if (!(await page.locator('meta[name="viewport"]').count())) throw new Error("Responsive viewport metadata missing");
     if (!(await page.locator('a[href="#trust"]').count())) throw new Error("Privacy and licence section is not reachable from navigation");
+    if (!(await page.locator('a[href="#trust"]').isVisible())) throw new Error("Privacy and licence navigation link is hidden on mobile");
+    await page.locator("#hero-query").focus();
+    const heroFocus = await page.locator("#hero-query").evaluate(el => getComputedStyle(el).outlineStyle);
+    if (heroFocus === "none") throw new Error("Keyboard focus is not visible on the hero search input");
     if (!(await page.locator("main #trust").count())) throw new Error("Privacy and licensing section must be inside the main landmark");
     if (!(await page.locator("#trust").innerText()).includes("Privacy & your files")) throw new Error("Privacy guidance section missing");
     if (!(await page.locator("#trust").innerText()).includes("Asset licences & attribution")) throw new Error("Asset licence guidance missing");
