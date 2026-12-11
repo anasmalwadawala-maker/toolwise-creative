@@ -79,6 +79,15 @@
     sourceUrl = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
+      if (image.naturalWidth * image.naturalHeight > 40000000) {
+        sourceImage = null;
+        URL.revokeObjectURL(sourceUrl);
+        sourceUrl = "";
+        $("#image-controls").classList.add("hidden");
+        $("#image-status").textContent = "This image is too large for safe browser processing. Choose an image with 40 million pixels or fewer.";
+        event.target.value = "";
+        return;
+      }
       sourceImage = image; $("#image-controls").classList.remove("hidden");
       $("#file-name").textContent = file.name + " · " + image.naturalWidth + " × " + image.naturalHeight;
       $("#image-width").value = image.naturalWidth; $("#image-height").value = image.naturalHeight;
