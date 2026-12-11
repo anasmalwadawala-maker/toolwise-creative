@@ -24,7 +24,8 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
   page.on("pageerror", error => failures.push(error.message));
   const externalApiRequests = [];
   page.on("request", request => {
-    if (/api\\.openverse\\.org|commons\\.wikimedia\\.org\\/w\\/api\\.php/.test(request.url())) externalApiRequests.push(request.url());
+    const url = request.url();
+    if (url.includes("api.openverse.org") || url.includes("commons.wikimedia.org/w/api.php")) externalApiRequests.push(url);
   });
   try {
     await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
