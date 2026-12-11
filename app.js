@@ -60,6 +60,8 @@
   });
   $("#clear-search").addEventListener("click", () => {
     queryInput.value = "";
+    results.replaceChildren();
+    setStatus("Enter a keyword to open the same search on external library websites.");
     queryInput.focus();
   });
   document.querySelectorAll("[data-query]").forEach((button) => button.addEventListener("click", () => {
@@ -133,15 +135,18 @@
     if (width * height > 40000000) { $("#image-status").textContent = "That canvas is too large for this browser. Try a smaller size."; return; }
     const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
     const context = canvas.getContext("2d");
+    if (!context) { $("#image-status").textContent = "Your browser could not start image processing. Try another browser or a smaller image."; return; }
     const format = $("#image-format").value;
     if (format === "image/jpeg") { context.fillStyle = "#ffffff"; context.fillRect(0, 0, width, height); }
     context.drawImage(sourceImage, 0, 0, width, height);
     canvas.toBlob((blob) => {
       if (!blob) { $("#image-status").textContent = "Export failed. Try another format or smaller dimensions."; return; }
+      const actualType = blob.type || format;
+      const extension = actualType === "image/jpeg" ? "jpg" : actualType === "image/webp" ? "webp" : "png";
       const url = URL.createObjectURL(blob); const a = document.createElement("a");
-      a.href = url; a.download = "toolwise-creative-export." + (format === "image/jpeg" ? "jpg" : format === "image/png" ? "png" : "webp");
+      a.href = url; a.download = "toolwise-creative-export." + extension;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-      $("#image-status").textContent = "Export ready · " + Math.round(blob.size / 1024) + " KB";
+      $("#image-status").textContent = "Export ready · " + Math.round(blob.size / 1024) + " KB · " + extension.toUpperCase();
     }, format, Number($("#image-quality").value) / 100);
   });
 
@@ -154,18 +159,25 @@
     const [width, height] = $("#wallpaper-size").value.split(",").map(Number);
     const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext("2d");
+    if (!ctx) { $("#wallpaper-status").textContent = "Your browser could not start wallpaper creation."; return; }
     const gradient = ctx.createLinearGradient(0, 0, width, height); gradient.addColorStop(0, $("#wall-color-one").value); gradient.addColorStop(1, $("#wall-color-two").value);
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-    const text = $("#wallpaper-text").value.trim(); ctx.fillStyle = "#101b35"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const text = $("#wallpaper-text").value.trim();
+    if (!text) { $("#wallpaper-status").textContent = "Add a few words before creating your wallpaper."; return; }
+    ctx.fillStyle = "#101b35"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const fontSize = Math.round(width * .075); ctx.font = "800 " + fontSize + "px Manrope, Arial, sans-serif";
     const words = text.split(/\s+/); const lines = []; let line = "";
     words.forEach((word) => { const test = line ? line + " " + word : word; if (ctx.measureText(test).width > width * .78 && line) { lines.push(line); line = word; } else line = test; });
     if (line) lines.push(line);
-    const lineHeight = fontSize * 1.2; const startY = height / 2 - ((lines.length - 1) * lineHeight) / 2;
-    lines.slice(0, 6).forEach((value, index) => ctx.fillText(value, width / 2, startY + index * lineHeight, width * .82));
+    const visibleLines = lines.slice(0, 6);
+    const lineHeight = fontSize * 1.2; const startY = height / 2 - ((visibleLines.length - 1) * lineHeight) / 2;
+    visibleLines.forEach((value, index) => ctx.fillText(value, width / 2, startY + index * lineHeight, width * .82));
     canvas.toBlob((blob) => {
-      if (!blob) return; const url = URL.createObjectURL(blob); const a = document.createElement("a");
-      a.href = url; a.download = "toolwise-wallpaper-" + width + "x" + height + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!blob) { $("#wallpaper-status").textContent = "Wallpaper export failed. Try again or use another browser."; return; }
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = "toolwise-wallpaper-" + width + "x" + height + ".png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("#wallpaper-status").textContent = "Wallpaper created · " + width + " × " + height + " PNG.";
     }, "image/png");
   });
 
