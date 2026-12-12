@@ -24,6 +24,7 @@ jobs:
           node --check app.js
           node --check assets-library.js
           node --check own-assets.js
+          node --check asset-vault.js
           node --check tests/mobile-smoke.cjs
           node --check tests/creative-library-smoke.cjs
       - name: Check required page structure and no-API policy
@@ -34,6 +35,7 @@ jobs:
           const app = fs.readFileSync('app.js', 'utf8');
           const library = fs.readFileSync('assets-library.js', 'utf8');
           const ownAssets = fs.readFileSync('own-assets.js', 'utf8');
+          const assetVault = fs.readFileSync('asset-vault.js', 'utf8');
           const required = ['id="asset-results"', 'id="image-file"', 'id="download-wallpaper"', 'id="download-svg"', 'id="palette"'];
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
@@ -45,12 +47,14 @@ jobs:
             if (!library.includes(token)) throw new Error('Missing creative library feature: ' + token);
           }
           for (const token of ['own-asset-studio', 'own-export', 'createRadialGradient', 'toBlob']) { if (!ownAssets.includes(token)) throw new Error('Missing own asset creator feature: ' + token); }
-          const allJs = app + '\\n' + library + '\\n' + ownAssets;
+          for (const token of ['asset-vault', 'asset-vault.css', 'asset-vault.js']) { if (!html.includes(token)) throw new Error('Missing asset vault integration: ' + token); }
+          for (const token of ['for(let c=0;c<collections.length;c++) for(let v=0;v<100;v++)', 'assets.push', 'vault-query', 'vault-category', 'data-download', 'image/svg+xml']) { if (!assetVault.includes(token)) throw new Error('Missing asset vault feature: ' + token); }
+          const allJs = app + '\\n' + library + '\\n' + ownAssets + '\\n' + assetVault;
           const forbidden = ['api.openverse.org', 'w/api.php', 'XMLHttpRequest', 'fetch('];
           for (const token of forbidden) {
             if (allJs.includes(token)) throw new Error('External API usage detected: ' + token);
           }
-          for (const token of ['styles.css', 'assets-library.css', 'own-assets.css', 'app.js', 'assets-library.js', 'own-assets.js']) {
+          for (const token of ['styles.css', 'assets-library.css', 'own-assets.css', 'asset-vault.css', 'app.js', 'assets-library.js', 'own-assets.js', 'asset-vault.js']) {
             if (!html.includes(token)) throw new Error('Missing page asset: ' + token);
           }
           if (!html.includes('name="viewport"')) throw new Error('Missing mobile viewport meta tag');
