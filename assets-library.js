@@ -90,9 +90,10 @@
     }));
     section.querySelector("#cl-search-button").addEventListener("click",showProviders);
     query.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showProviders();}});
-    section.querySelectorAll("#cl-size,#cl-width,#cl-height").forEach(el=>el.addEventListener("change",()=>{
-      const val=section.querySelector("#cl-size").value;
-      if(val!=="custom"){const [w,h]=val.split(",");section.querySelector("#cl-width").value=w;section.querySelector("#cl-height").value=h;}
+    section.querySelectorAll("#cl-size,#cl-width,#cl-height").forEach(el=>el.addEventListener("change",(event)=>{
+      const preset=section.querySelector("#cl-size");
+      if(event.target===preset){if(preset.value!=="custom"){const [w,h]=preset.value.split(",");section.querySelector("#cl-width").value=w;section.querySelector("#cl-height").value=h;}}
+      else preset.value="custom";
       const w=Number(section.querySelector("#cl-width").value),h=Number(section.querySelector("#cl-height").value);
       section.querySelector("#cl-size-note").textContent=(w>0&&h>0&&w<=7680&&h<=7680)?w+" × "+h+" px · aspect ratio "+(w/h).toFixed(2):"Enter dimensions between 1 and 7680 px.";
     }));
@@ -105,12 +106,12 @@
     function renderPalette(){swatches.replaceChildren();palettes[paletteIndex].forEach(hex=>{const b=document.createElement("button");b.type="button";b.className="cl-swatch";b.style.background=hex;b.title="Copy "+hex;b.setAttribute("aria-label","Copy "+hex);b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(hex);colourStatus.textContent=hex+" copied";}catch(_){colourStatus.textContent="Clipboard unavailable. HEX: "+hex;}});swatches.append(b);});}
     section.querySelector("#cl-shuffle").addEventListener("click",()=>{paletteIndex=(paletteIndex+1)%palettes.length;renderPalette();colourStatus.textContent="New palette ready.";});renderPalette();
     let selectedShape="circle";
-    section.querySelectorAll("[data-shape]").forEach(b=>b.addEventListener("click",()=>{selectedShape=b.dataset.shape;section.querySelectorAll("[data-shape]").forEach(x=>x.classList.toggle("selected",x===b));}));
+    section.querySelectorAll("[data-shape]").forEach(b=>{b.classList.toggle("selected",b.dataset.shape===selectedShape);b.addEventListener("click",()=>{selectedShape=b.dataset.shape;section.querySelectorAll("[data-shape]").forEach(x=>x.classList.toggle("selected",x===b));});});
     section.querySelector("#cl-download-shape").addEventListener("click",()=>{
       const fill=section.querySelector("#cl-shape-colour").value;
       const shapes={circle:'<circle cx="128" cy="128" r="86" fill="'+fill+'"/>',square:'<rect x="42" y="42" width="172" height="172" rx="22" fill="'+fill+'"/>',diamond:'<path d="M128 20 236 128 128 236 20 128Z" fill="'+fill+'"/>',star:'<path d="m128 12 29 78 83 3-65 51 23 80-70-46-70 46 23-80-65-51 83-3Z" fill="'+fill+'"/>',wave:'<path d="M10 128 Q69 20 128 128 T246 128 V210 H10Z" fill="'+fill+'"/>'};
       const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'+shapes[selectedShape]+'</svg>';
-      const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="toolwise-"+selectedShape+".svg";a.click();URL.revokeObjectURL(url);section.querySelector("#cl-shape-status").textContent="SVG downloaded.";
+      const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download="toolwise-"+selectedShape+".svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);section.querySelector("#cl-shape-status").textContent="SVG downloaded.";
     });
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
