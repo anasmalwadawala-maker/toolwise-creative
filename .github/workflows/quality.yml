@@ -39,7 +39,7 @@ jobs:
           for (const token of ['searchAssets', 'toBlob', 'shapeMarkup']) {
             if (!app.includes(token)) throw new Error('Missing expected app feature: ' + token);
           }
-          for (const token of ['id="creative-library"', 'data-kind="images"', 'data-kind="videos"', 'id="cl-download-shape"']) {
+          for (const token of ['section.id = "creative-library"', 'data-kind="images"', 'data-kind="videos"', 'id="cl-download-shape"']) {
             if (!library.includes(token)) throw new Error('Missing creative library feature: ' + token);
           }
           const allJs = app + '\\n' + library;
