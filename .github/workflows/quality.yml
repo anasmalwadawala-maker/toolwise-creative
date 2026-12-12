@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check app.js
           node --check assets-library.js
+          node --check own-assets.js
           node --check tests/mobile-smoke.cjs
           node --check tests/creative-library-smoke.cjs
       - name: Check required page structure and no-API policy
@@ -32,6 +33,7 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const app = fs.readFileSync('app.js', 'utf8');
           const library = fs.readFileSync('assets-library.js', 'utf8');
+          const ownAssets = fs.readFileSync('own-assets.js', 'utf8');
           const required = ['id="asset-results"', 'id="image-file"', 'id="download-wallpaper"', 'id="download-svg"', 'id="palette"'];
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required HTML element: ' + token);
@@ -42,12 +44,13 @@ jobs:
           for (const token of ['section.id = "creative-library"', 'data-kind="images"', 'data-kind="videos"', 'id="cl-download-shape"']) {
             if (!library.includes(token)) throw new Error('Missing creative library feature: ' + token);
           }
-          const allJs = app + '\\n' + library;
+          for (const token of ['own-asset-studio', 'own-export', 'createRadialGradient', 'toBlob']) { if (!ownAssets.includes(token)) throw new Error('Missing own asset creator feature: ' + token); }
+          const allJs = app + '\\n' + library + '\\n' + ownAssets;
           const forbidden = ['api.openverse.org', 'w/api.php', 'XMLHttpRequest', 'fetch('];
           for (const token of forbidden) {
             if (allJs.includes(token)) throw new Error('External API usage detected: ' + token);
           }
-          for (const token of ['styles.css', 'assets-library.css', 'app.js', 'assets-library.js']) {
+          for (const token of ['styles.css', 'assets-library.css', 'own-assets.css', 'app.js', 'assets-library.js', 'own-assets.js']) {
             if (!html.includes(token)) throw new Error('Missing page asset: ' + token);
           }
           if (!html.includes('name="viewport"')) throw new Error('Missing mobile viewport meta tag');
