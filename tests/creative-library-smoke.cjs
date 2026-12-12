@@ -29,11 +29,18 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.goto("http://127.0.0.1:" + server.address().port, { waitUntil: "domcontentloaded" });
     const library = page.locator("#creative-library");
     await library.waitFor();
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (pageWidth > width) throw new Error("Horizontal overflow at " + width + "px: page width is " + pageWidth);
+    }
+    await page.setViewportSize({ width: 360, height: 800 });
     if (!(await library.locator(".cl-category").count() === 7)) throw new Error("Expected seven creative categories");
     await library.locator("#cl-query").fill("minimal poster");
     const categories = ["images", "videos", "elements", "fonts", "templates", "wallpapers", "vectors"];
     for (const category of categories) {
       await library.locator('[data-kind="' + category + '"]').click();
+      if (await library.locator('[data-kind="' + category + '"]').getAttribute("aria-pressed") !== "true") throw new Error("Category selection is not announced: " + category);
       const links = await library.locator("#cl-results a").count();
       if (!links) throw new Error("No provider links rendered for category: " + category);
       const hrefs = await library.locator("#cl-results a").evaluateAll(nodes => nodes.map(node => node.href));
@@ -50,6 +57,7 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     if (await library.locator("#cl-swatches .cl-swatch").count() !== 5) throw new Error("Palette should render five colours");
     await library.locator('[data-shape="star"]').click();
     if (!(await library.locator('[data-shape="star"]').evaluate(node => node.classList.contains("selected")))) throw new Error("Selected SVG shape state is not visible");
+    if (await library.locator('[data-shape="star"]').getAttribute("aria-pressed") !== "true") throw new Error("Selected SVG shape is not announced to assistive technology");
     const downloadPromise = page.waitForEvent("download");
     await library.locator("#cl-download-shape").click();
     const download = await downloadPromise;
