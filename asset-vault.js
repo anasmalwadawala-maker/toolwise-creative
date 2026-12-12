@@ -58,7 +58,7 @@
       if(use){const a=assets[Number(use.dataset.use)-1];if(!a)return;
         const set=(id,value)=>{const el=document.querySelector("#"+id);if(el){el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}};
         set("own-color-a",a.colors[0]);set("own-color-b",a.colors[1]);set("own-text-color",a.colors[3]);set("own-bg-style",a.style);set("own-texture",a.texture);set("own-title",a.title);set("own-subtitle",a.subtitle);set("own-decoration",a.motif);set("own-preset","1080,1080");
-        const w=document.querySelector("#own-width"),h=document.querySelector("#own-height");if(w)w.value=1080;if(h)h.value=1080;
+        const w=document.querySelector("#own-width"),h=document.querySelector("#own-height");if(w){w.value=1080;w.dispatchEvent(new Event("input",{bubbles:true}));}if(h){h.value=1080;h.dispatchEvent(new Event("input",{bubbles:true}));}
         document.querySelector("#own-studio")?.scrollIntoView({behavior:"smooth",block:"start"});
         const status=document.querySelector("#own-export-status");if(status)status.textContent="Asset #"+a.id+" loaded. Customize and export your design.";
       }
