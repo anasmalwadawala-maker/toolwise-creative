@@ -112,6 +112,18 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.locator("#export-image").click();
     if (!(await page.locator("#image-status").innerText()).includes("between 1 and 10,000")) throw new Error("Image dimension limit was not enforced");
 
+    // Oversized custom canvases must not export the previous, stale preview.
+    await page.locator("#own-width").fill("4096");
+    await page.locator("#own-height").fill("4096");
+    const ownStatus = page.locator("#own-export-status");
+    const noOversizedDownload = page.waitForEvent("download", { timeout: 1000 }).then(() => false).catch(() => true);
+    await page.locator("#own-export").click();
+    if (!(await ownStatus.innerText()).includes("too large")) throw new Error("Oversized own-asset export was not blocked");
+    if (!(await noOversizedDownload)) throw new Error("Oversized own-asset canvas exported a stale or oversized file");
+    if (!(await ownStatus.innerText()).includes("too large")) throw new Error("Oversized own-asset export did not remain blocked");
+    await page.locator("#own-width").fill("1080");
+    await page.locator("#own-height").fill("1080");
+
     const svgDownload = page.waitForEvent("download");
     await page.locator("#download-svg").click();
     const svg = await svgDownload;

@@ -67,7 +67,11 @@
     $("own-preset").addEventListener("change",()=>{const v=$("own-preset").value;if(v!=="custom"){const [w,h]=v.split(",");$("own-width").value=w;$("own-height").value=h;}draw();});
     ["own-width","own-height"].forEach(id=>$(id).addEventListener("change",()=>{$("own-preset").value="custom";draw();}));
     $("own-export").addEventListener("click",()=>{
-      draw();const type=$("own-format").value;
+      const width=Number($("own-width").value),height=Number($("own-height").value);
+      if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>4096||height>4096||width*height>12000000){$("own-export-status").textContent="Canvas is too large for smooth mobile editing. Reduce dimensions.";return;}
+      draw();
+      if(canvas.width!==width||canvas.height!==height){$("own-export-status").textContent="Canvas could not be prepared. Reduce dimensions and try again.";return;}
+      const type=$("own-format").value;
       try{canvas.toBlob(blob=>{if(!blob){$("own-export-status").textContent="Export failed. Try smaller dimensions.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="toolwise-original-design."+({ "image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[type]);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$("own-export-status").textContent="Your original "+type.split("/")[1].toUpperCase()+" design is ready.";},type,type==="image/jpeg"?.92:.95);}catch(_){$("own-export-status").textContent="Export unavailable. Try smaller dimensions."; }
     });
     draw();
