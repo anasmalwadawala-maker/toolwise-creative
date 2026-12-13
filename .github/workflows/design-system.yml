@@ -1,0 +1,39 @@
+name: Design system validation
+
+on:
+  pull_request:
+    paths:
+      - "DESIGN.md"
+      - "styles.css"
+      - "*.css"
+      - ".github/workflows/design-system.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "DESIGN.md"
+      - "styles.css"
+      - "*.css"
+      - ".github/workflows/design-system.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-system-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-design-system:
+    name: Lint DESIGN.md
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate design specification
+        run: npx --yes @google/design.md lint DESIGN.md
