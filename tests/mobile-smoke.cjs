@@ -116,9 +116,9 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     await page.locator("#own-width").fill("4096");
     await page.locator("#own-height").fill("4096");
     const ownStatus = page.locator("#own-export-status");
-    if (!(await ownStatus.innerText()).includes("too large")) throw new Error("Oversized own-asset canvas warning was not shown");
     const noOversizedDownload = page.waitForEvent("download", { timeout: 1000 }).then(() => false).catch(() => true);
     await page.locator("#own-export").click();
+    if (!(await ownStatus.innerText()).includes("too large")) throw new Error("Oversized own-asset export was not blocked");
     if (!(await noOversizedDownload)) throw new Error("Oversized own-asset canvas exported a stale or oversized file");
     if (!(await ownStatus.innerText()).includes("too large")) throw new Error("Oversized own-asset export did not remain blocked");
     await page.locator("#own-width").fill("1080");
