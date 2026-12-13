@@ -2,9 +2,9 @@ name: Prototype quality checks
 
 on:
   push:
-    branches: ["main", "feat/**"]
+    branches: ["main", "feat/**", "experiment/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "ops/karpathy-guidelines"]
 
 permissions:
   contents: read
