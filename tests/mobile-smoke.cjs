@@ -91,7 +91,36 @@ const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript
     if (!(await page.locator("#image-status").innerText()).includes("Please choose a PNG")) throw new Error("Unsupported SVG upload was not rejected");
     const rejectedStatusVisible = await page.locator("#image-status").evaluate(el => { const style = getComputedStyle(el); const rect = el.getBoundingClientRect(); return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0; });
     if (!rejectedStatusVisible) throw new Error("Image upload error status is not visible to the user");
+    // Deterministically deliver image load events out of order. A stale first
+    // selection must not overwrite the most recently selected image.
+    await page.evaluate(() => {
+      window.__nativeImageConstructor = window.Image;
+      window.__controlledImages = [];
+      window.Image = class ControlledImage {
+        constructor() {
+          this.naturalWidth = 2;
+          this.naturalHeight = 2;
+          window.__controlledImages.push(this);
+        }
+        set src(value) { this._src = value; }
+        get src() { return this._src; }
+      };
+    });
+    await page.locator("#image-file").setInputFiles({ name: "stale-first.png", mimeType: "image/png", buffer: tinyPng });
+    await page.locator("#image-file").setInputFiles({ name: "latest-race.png", mimeType: "image/png", buffer: tinyPng });
+    const raceLoadCount = await page.evaluate(() => window.__controlledImages.length);
+    if (raceLoadCount !== 2) throw new Error("Expected two controlled image loads for the race test");
+    await page.evaluate(() => {
+      const [stale, latest] = window.__controlledImages;
+      latest.onload();
+      stale.onload();
+      window.Image = window.__nativeImageConstructor;
+    });
+    if (!(await page.locator("#file-name").innerText()).includes("latest-race.png")) {
+      throw new Error("A stale image load replaced the latest selected file");
+    }
     await page.locator("#image-file").setInputFiles({ name: "tiny-test.png", mimeType: "image/png", buffer: tinyPng });
+
     await page.locator("#image-status").filter({ hasText: "Ready" }).waitFor({ timeout: 5000 });
     const imageInfo = await page.locator("#file-name").innerText();
     if (!imageInfo.includes("2 × 2")) throw new Error("Local image dimensions were not detected: " + imageInfo);
