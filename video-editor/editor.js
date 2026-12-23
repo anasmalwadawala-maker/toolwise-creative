@@ -6,7 +6,7 @@ const state={assets:[],clips:[],selectedClip:null,title:null,urls:[],playhead:0,
 const video=$("video-preview"),image=$("image-preview"),overlay=$("text-overlay");
 const toast=msg=>{const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3000);};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");};
+const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");};\nconst fadeLevel=(c,t)=>{const local=Math.max(0,t-c.start),remaining=Math.max(0,c.duration-local);let v=1;if(c.fadeIn>0)v=Math.min(v,local/c.fadeIn);if(c.fadeOut>0)v=Math.min(v,remaining/c.fadeOut);return Math.max(0,Math.min(1,v));};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const duration=()=>T.timelineDuration(state.clips),selected=()=>state.clips.find(c=>c.id===state.selectedClip)||null,assetFor=c=>state.assets.find(a=>a.id===c.assetId);
 const visualAt=t=>state.clips.filter(c=>c.kind!=="audio"&&t>=c.start&&t<c.start+c.duration).sort((a,b)=>a.start-b.start).pop()||null;
@@ -49,7 +49,7 @@ function showVisual(c,t){
   if(changedAsset){video.pause();video.classList.remove("active");video.src=a.url;video.dataset.assetId=a.id;video.dataset.clipId=c.id;video.onloadedmetadata=()=>{const active=visualAt(state.playhead);if(active&&active.id===c.id){try{video.currentTime=T.sourceTimeAt(c,state.playhead);}catch(e){}if(state.playing)video.play().catch(()=>{});}};video.load();}
   else if(changedClip){video.dataset.clipId=c.id;try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}}
   image.classList.remove("active");video.classList.add("active");
-  if(state.videoNode)state.videoNode.gain.gain.value=c.volume===undefined?1:c.volume;
+  const videoLevel=(c.volume===undefined?1:c.volume)*fadeLevel(c,t);video.volume=videoLevel;if(state.videoNode)state.videoNode.gain.gain.value=videoLevel;
   if(state.playing&&video.paused&&video.readyState>=2)video.play().catch(()=>{});
   if(!state.playing&&Math.abs(video.currentTime-T.sourceTimeAt(c,t))>.18)try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}
  }else if(a.type==="image"){video.pause();video.classList.remove("active");if(image.dataset.assetId!==a.id){image.src=a.url;image.dataset.assetId=a.id;}image.classList.add("active");}
@@ -76,7 +76,7 @@ function syncAudio(t){
  for(const c of state.clips.filter(x=>x.kind==="audio"&&t>=x.start&&t<x.start+x.duration)){
   const a=assetFor(c);if(!a)continue;active.add(a.id);const el=audioElementFor(a),target=T.sourceTimeAt(c,t);
   if(Math.abs(el.currentTime-target)>.3)try{el.currentTime=target;}catch(e){}
-  const node=state.audioNodes.get("asset:"+a.id);if(node)node.gain.gain.value=c.volume===undefined?1:c.volume;
+  const node=state.audioNodes.get("asset:"+a.id);if(node)node.gain.gain.value=(c.volume===undefined?1:c.volume)*fadeLevel(c,t);
   if(state.playing&&el.paused)el.play().catch(()=>{});
  }
  stopAudioExcept(active);
@@ -111,9 +111,9 @@ async function playSequence(){
 function renderProperties(){
  const c=selected(),box=$("properties-content");
  if(!c){box.innerHTML='<div class="empty-state"><span>✳</span><strong>Select a timeline clip</strong><p>Choose a clip to inspect or edit its timing.</p></div>';return;}
- const a=assetFor(c);box.innerHTML='<strong>'+safe(a?.name||"Clip")+'</strong><label class="field">Timeline start<input id="clip-start" type="number" min="0" step="0.1" value="'+c.start.toFixed(2)+'"></label><label class="field">Source in (seconds)<input id="clip-in" type="number" min="0" step="0.1" value="'+c.sourceIn.toFixed(2)+'"></label><label class="field">Source out (seconds)<input id="clip-out" type="number" min="0.1" step="0.1" value="'+c.sourceOut.toFixed(2)+'"></label><label class="field">Duration<input value="'+c.duration.toFixed(2)+' sec" readonly></label><label class="field">Clip volume <output id="volume-value">'+Math.round((c.volume===undefined?1:c.volume)*100)+'%</output><input id="clip-volume" type="range" min="0" max="1" step="0.01" value="'+(c.volume===undefined?1:c.volume)+'"></label><div class="property-actions"><button class="button small" id="apply-clip">Apply timing</button></div>';
+ const a=assetFor(c);box.innerHTML='<strong>'+safe(a?.name||"Clip")+'</strong><label class="field">Timeline start<input id="clip-start" type="number" min="0" step="0.1" value="'+c.start.toFixed(2)+'"></label><label class="field">Source in (seconds)<input id="clip-in" type="number" min="0" step="0.1" value="'+c.sourceIn.toFixed(2)+'"></label><label class="field">Source out (seconds)<input id="clip-out" type="number" min="0.1" step="0.1" value="'+c.sourceOut.toFixed(2)+'"></label><label class="field">Duration<input value="'+c.duration.toFixed(2)+' sec" readonly></label><label class="field">Clip volume <output id="volume-value">'+Math.round((c.volume===undefined?1:c.volume)*100)+'%</output><input id="clip-volume" type="range" min="0" max="1" step="0.01" value="'+(c.volume===undefined?1:c.volume)+'"></label><label class="field">Fade in (seconds)<input id="clip-fade-in" type="number" min="0" max="'+c.duration+'" step="0.1" value="'+(c.fadeIn||0)+'"></label><label class="field">Fade out (seconds)<input id="clip-fade-out" type="number" min="0" max="'+c.duration+'" step="0.1" value="'+(c.fadeOut||0)+'"></label><div class="property-actions"><button class="button small" id="apply-clip">Apply timing</button></div>';
  $("clip-volume").oninput=e=>{$("volume-value").textContent=Math.round(Number(e.target.value)*100)+"%";};
- $("apply-clip").onclick=()=>{try{const start=Number($("clip-start").value),si=Number($("clip-in").value),so=Number($("clip-out").value),volume=Number($("clip-volume").value),u=T.createClip({...c,start,sourceIn:si,sourceOut:so,volume});state.clips=T.sort(state.clips.filter(x=>x.id!==c.id).concat(u));seekTimeline(start);toast("Clip timing updated.");}catch(e){toast("Invalid timing: "+e.message);}};
+ $("apply-clip").onclick=()=>{try{const start=Number($("clip-start").value),si=Number($("clip-in").value),so=Number($("clip-out").value),volume=Number($("clip-volume").value),fadeIn=Number($("clip-fade-in").value),fadeOut=Number($("clip-fade-out").value),u=T.createClip({...c,start,sourceIn:si,sourceOut:so,volume,fadeIn,fadeOut});state.clips=T.sort(state.clips.filter(x=>x.id!==c.id).concat(u));seekTimeline(start);toast("Clip timing updated.");}catch(e){toast("Invalid timing: "+e.message);}};
 }
 function addTitle(){if(!state.title)state.title={text:"Your title here",color:"#ffffff",size:48,x:50,y:50};overlay.hidden=false;applyTitle();renderTitleProperties();renderTimeline();}
 function applyTitle(){if(!state.title)return;overlay.textContent=state.title.text;overlay.style.color=state.title.color;overlay.style.fontSize="clamp(18px,"+(state.title.size/12)+"vw,"+state.title.size+"px)";overlay.style.left=state.title.x+"%";overlay.style.top=state.title.y+"%";}
