@@ -11,7 +11,8 @@
     const start=input.start===undefined?0:input.start;
     finite(sourceIn,"sourceIn");finite(sourceOut,"sourceOut");finite(start,"start");
     if(sourceIn<0||sourceOut>sourceDuration+EPSILON||sourceOut-sourceIn<=EPSILON||start<0)throw new RangeError("clip bounds are invalid");
-    const volume=input.volume===undefined?1:input.volume;finite(volume,"volume");if(volume<0||volume>1)throw new RangeError("volume must be between 0 and 1");\n    const fadeIn=input.fadeIn===undefined?0:input.fadeIn,fadeOut=input.fadeOut===undefined?0:input.fadeOut;finite(fadeIn,"fadeIn");finite(fadeOut,"fadeOut");if(fadeIn<0||fadeOut<0||fadeIn>sourceOut-sourceIn||fadeOut>sourceOut-sourceIn)throw new RangeError("fade durations must be within clip duration");
+    const volume=input.volume===undefined?1:input.volume;finite(volume,"volume");if(volume<0||volume>1)throw new RangeError("volume must be between 0 and 1");
+    const fadeIn=input.fadeIn===undefined?0:input.fadeIn,fadeOut=input.fadeOut===undefined?0:input.fadeOut;finite(fadeIn,"fadeIn");finite(fadeOut,"fadeOut");if(fadeIn<0||fadeOut<0||fadeIn>sourceOut-sourceIn||fadeOut>sourceOut-sourceIn)throw new RangeError("fade durations must be within clip duration");
     return Object.freeze({id:input.id,assetId:input.assetId||input.id,kind:input.kind||"video",start,sourceIn,sourceOut,sourceDuration,duration:sourceOut-sourceIn,volume,fadeIn,fadeOut});
   }
   function sort(clips){return clips.slice().sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id));}
