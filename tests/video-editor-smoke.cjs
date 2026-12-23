@@ -31,7 +31,7 @@ const mime={".html":"text/html",".css":"text/css",".js":"text/javascript"};
   await page.waitForFunction(()=>document.querySelector("#saved-state").textContent.includes("Saved"));
   const stored=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open("toolwise-video-studio",1);req.onsuccess=()=>{const tx=req.result.transaction("projects");const get=tx.objectStore("projects").get("autosave");get.onsuccess=()=>resolve(!!get.result&&get.result.assets.length===1&&get.result.clips.length===1);get.onerror=()=>reject(get.error);};req.onerror=()=>reject(req.error);}));
   if(!stored)throw Error("Project and uploaded media were not saved in IndexedDB");
-  await page.locator("#seek").fill("500");
+  await page.locator("#seek").evaluate(el=>{el.value="500";el.dispatchEvent(new Event("input",{bubbles:true}));});
   await page.locator("#split-clip").click();
   if(await page.locator("#timeline-tracks [data-clip]").count()!==2)throw Error("Split control did not create two timeline clips");
   const exportButton=page.locator("#export-video");
