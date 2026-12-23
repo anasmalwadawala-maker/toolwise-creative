@@ -11,3 +11,12 @@ test("trims the end",()=>{const clips=T.trimClip(base(),"a","end",9);assert.equa
 test("maps timeline time to source time",()=>{const c=base()[0];assert.equal(T.sourceTimeAt(c,7),5);assert.equal(T.locateClip([c],8).id,"a");assert.equal(T.locateClip([c],14),null);});
 test("calculates total timeline duration",()=>{const clips=[T.createClip({id:"a",sourceDuration:4,start:0}),T.createClip({id:"b",sourceDuration:3,start:7})];assert.equal(T.timelineDuration(clips),10);});
 test("rejects invalid ranges and duplicate IDs",()=>{assert.throws(()=>T.createClip({id:"x",sourceDuration:3,sourceIn:2,sourceOut:1}),RangeError);assert.throws(()=>T.validateTimeline([...base(),...base()]),/duplicate/);});
+
+test("clip volume defaults to full volume and validates the range",()=>{
+ const clip=Timeline.createClip({id:"volume",sourceDuration:10});
+ assert.equal(clip.volume,1);
+ assert.equal(Timeline.createClip({id:"quiet",sourceDuration:10,volume:0}).volume,0);
+ assert.equal(Timeline.createClip({id:"half",sourceDuration:10,volume:.5}).volume,.5);
+ assert.throws(()=>Timeline.createClip({id:"too-loud",sourceDuration:10,volume:1.1}),/volume/);
+ assert.throws(()=>Timeline.createClip({id:"negative",sourceDuration:10,volume:-.1}),/volume/);
+});
