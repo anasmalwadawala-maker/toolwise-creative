@@ -27,6 +27,11 @@ jobs:
           node --check asset-vault.js
           node --check tests/mobile-smoke.cjs
           node --check tests/creative-library-smoke.cjs
+          node --check video-editor/timeline-engine.js
+          node --check video-editor/editor.js
+          node --check video-editor/timeline-engine.test.js
+      - name: Run video timeline engine unit tests
+        run: node --test video-editor/timeline-engine.test.js
       - name: Check required page structure and no-API policy
         run: |
           node - <<'NODE'
