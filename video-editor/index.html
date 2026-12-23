@@ -9,7 +9,7 @@
 <header class="topbar">
 <a class="brand" href="../index.html" aria-label="Back to Toolwise Creative"><span class="brand-mark">T</span><span>toolwise<span class="brand-light">creative</span></span></a>
 <div class="project-name"><span class="live-dot"></span><span id="project-title">Untitled video</span><span class="saved-state" id="saved-state">Local project</span></div>
-<div class="top-actions"><button id="save-project" class="button ghost">Save project</button><a class="button primary" href="../index.html">Exit editor</a></div>
+<div class="top-actions"><button id="save-project" class="button ghost">Save project</button><button id="export-video" class="button primary">Export video</button><a class="button primary" href="../index.html">Exit editor</a></div>
 </header>
 <main class="workspace">
 <aside class="panel media-panel">
@@ -29,7 +29,7 @@
 <div class="preview-placeholder" id="preview-placeholder"><div class="placeholder-mark">T</div><strong>Your story starts here.</strong><p>Upload media or add a title to begin.</p></div>
 </div>
 </div>
-<div class="transport"><button id="play-toggle" class="play-button" aria-label="Play or pause">▶</button><span id="current-time">00:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek video"><span id="duration">00:00</span><select id="preview-ratio" aria-label="Preview aspect ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div>
+<div class="transport"><button id="play-toggle" class="play-button" aria-label="Play or pause">▶</button><span id="play-state" class="play-state">Ready</span><span id="current-time">00:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek video"><span id="duration">00:00</span><select id="preview-ratio" aria-label="Preview aspect ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div>
 <div class="timeline-panel">
 <div class="timeline-head"><div><span class="eyebrow">EDITING TIMELINE</span><strong>Sequence</strong></div><div class="timeline-actions"><button id="add-title" class="button small">＋ Add title</button><button id="split-clip" class="button small">Split at playhead</button><button id="trim-start" class="button small ghost">Trim start</button><button id="trim-end" class="button small ghost">Trim end</button><button id="delete-clip" class="button small ghost">Delete clip</button><button id="clear-timeline" class="button small ghost">Clear</button></div></div>
 <div class="timeline-status"><span id="timeline-duration">Timeline 00:00</span><span>Tap a clip to select · move playhead with the preview controls</span></div><div class="timeline-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span></div>
@@ -41,7 +41,7 @@
 <div id="properties-content" class="properties-content">
 <div class="empty-state"><span>✳</span><strong>Nothing selected</strong><p>Select a media item or add text to see its settings.</p></div>
 </div>
-<div class="properties-note"><strong>Early access workspace</strong><p>This first build establishes the responsive editor, local media library, preview, title layer and project file. Advanced multi-track editing and final video export are being developed in later stages.</p></div>
+<div class="properties-note"><strong>Early access workspace</strong><p>Preview and export use browser-native media APIs. Export records the rendered timeline in real time; supported formats depend on your browser and device.</p></div>
 </aside>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
