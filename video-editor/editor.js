@@ -56,11 +56,11 @@ function showVisual(c,t){
   const changedAsset=video.dataset.assetId!==a.id,changedClip=video.dataset.clipId!==c.id;
   if(changedAsset){video.pause();video.classList.remove("active");video.src=a.url;video.dataset.assetId=a.id;video.dataset.clipId=c.id;video.onloadedmetadata=()=>{const active=visualAt(state.playhead);if(active&&active.id===c.id){try{video.currentTime=T.sourceTimeAt(c,state.playhead);}catch(e){}if(state.playing)video.play().catch(()=>{});}};video.load();}
   else if(changedClip){video.dataset.clipId=c.id;try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}}
-  image.classList.remove("active");video.classList.add("active");
+  image.classList.remove("active");video.classList.add("active");video.style.opacity=String(fadeLevel(c,t));
   const videoLevel=(c.volume===undefined?1:c.volume)*fadeLevel(c,t);video.volume=videoLevel;if(state.videoNode)state.videoNode.gain.gain.value=videoLevel;
   if(state.playing&&video.paused&&video.readyState>=2)video.play().catch(()=>{});
   if(!state.playing&&Math.abs(video.currentTime-T.sourceTimeAt(c,t))>.18)try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}
- }else if(a.type==="image"){video.pause();video.classList.remove("active");if(image.dataset.assetId!==a.id){image.src=a.url;image.dataset.assetId=a.id;}image.classList.add("active");}
+ }else if(a.type==="image"){video.pause();video.classList.remove("active");if(image.dataset.assetId!==a.id){image.src=a.url;image.dataset.assetId=a.id;}image.classList.add("active");image.style.opacity=String(fadeLevel(c,t));}
  else{video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;$("preview-placeholder").querySelector("strong").textContent="Audio track";$("preview-placeholder").querySelector("p").textContent="Audio is playing with the timeline.";}
 }
 function ensureAudio(){
@@ -140,8 +140,9 @@ async function saveProject(){try{const db=await openDB(),record={id:"autosave",s
 async function restoreProject(){try{const db=await openDB(),record=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get("autosave");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();if(!record)return;state.assets=record.assets.map(a=>{const url=URL.createObjectURL(a.file);state.urls.push(url);return {...a,url,size:a.file.size};});state.clips=record.clips.map(c=>T.createClip(c));state.title=record.title||null;if(state.title){overlay.hidden=false;applyTitle();}renderAssets();renderTimeline();if(state.clips.length){state.selectedClip=state.clips[0].id;seekTimeline(0);}toast("Recovered your previous local project.");}catch(e){console.warn(e);}}
 function drawExportFrame(ctx,canvas){
  ctx.fillStyle="#101b35";ctx.fillRect(0,0,canvas.width,canvas.height);const c=visualAt(state.playhead),a=c&&assetFor(c);
- if(a&&a.type==="video"&&video.readyState>=2){const vw=video.videoWidth,vh=video.videoHeight,scale=Math.min(canvas.width/vw,canvas.height/vh),w=vw*scale,h=vh*scale;ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
- else if(a&&a.type==="image"&&image.complete){const iw=image.naturalWidth,ih=image.naturalHeight,scale=Math.min(canvas.width/iw,canvas.height/ih),w=iw*scale,h=ih*scale;ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
+ if(a&&a.type==="video"&&video.readyState>=2){ctx.globalAlpha=fadeLevel(c,state.playhead);const vw=video.videoWidth,vh=video.videoHeight,scale=Math.min(canvas.width/vw,canvas.height/vh),w=vw*scale,h=vh*scale;ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
+ else if(a&&a.type==="image"&&image.complete){ctx.globalAlpha=fadeLevel(c,state.playhead);const iw=image.naturalWidth,ih=image.naturalHeight,scale=Math.min(canvas.width/iw,canvas.height/ih),w=iw*scale,h=ih*scale;ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
+ ctx.globalAlpha=1;
  if(state.title){ctx.save();ctx.fillStyle=state.title.color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 "+Math.round(state.title.size*canvas.width/850)+"px system-ui,sans-serif";ctx.shadowColor="#000";ctx.shadowBlur=10;ctx.fillText(state.title.text,canvas.width*state.title.x/100,canvas.height*state.title.y/100,canvas.width*.88);ctx.restore();}
 }
 async function exportVideo(){
