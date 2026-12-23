@@ -8,7 +8,7 @@ A separate, full-screen browser workspace in Toolwise Creative. This is an early
 - Multiple timeline clip instances and a visual timeline grouped into video, image, text and audio lanes.
 - Timeline model supports clip start positions, source in/out, duration, split, trim, seek mapping and validation.
 - UI controls for clip selection, timing edits, split at playhead, trim start/end and deleting timeline instances.
-- Undo and redo for timeline clip and title-layer add/delete/edit operations, with a bounded 80-step in-memory history. History resets on page reload; autosaved project state remains separate.
+- Undo and redo for timeline clip and title-layer add/delete/edit operations, with a bounded 80-step in-memory history. Keyboard shortcuts: Ctrl/Cmd+Z, Ctrl/Cmd+Y (or Shift+Ctrl/Cmd+Z), Space to play/pause, Delete to remove the selected clip. Shortcuts are disabled while typing in form fields. History resets on page reload; autosaved project state remains separate.
 - Timeline sequence playback with still-image segments, video segments and separate audio clips; clips are previewed in sequence.
 - Editable, colourable, resizable and draggable title overlay.
 - Browser-native WebM export using Canvas capture, MediaRecorder and Web Audio where supported. Export runs in real time and is device/browser dependent.
