@@ -19,8 +19,8 @@ A separate, full-screen browser workspace in Toolwise Creative. This is an early
 ## Known limitations — do not describe this as complete
 - Export is WebM only (when supported), not MP4. The browser chooses supported codec; Android device/browser compatibility varies.
 - Export is a real-time browser recording. Long projects, large source files, device memory, backgrounding and thermal limits can interrupt or slow export.
-- Per-clip volume and simple fade-in/fade-out envelopes are supported for timeline audio and video. Advanced automation curves, EQ, waveform editing and keyframed volume are not implemented.
-- No transitions, keyframes, visual effects, filters, captions/subtitles, templates, collaboration or cloud sync. Undo/redo is limited to timeline/title operations and is not persisted across reloads.
+- Per-clip volume and simple linear fade-in/fade-out envelopes are supported for audio and visual clip preview/export. These are clip fades, not multi-clip cross-dissolve transitions. Advanced automation curves, EQ, waveform editing and keyframed volume are not implemented.
+- No multi-clip transitions (such as cross-dissolves), keyframes, visual effects, filters, captions/subtitles, templates, collaboration or cloud sync. Undo/redo is limited to timeline/title operations and is not persisted across reloads.
 - Title overlay is a single project-level layer rather than a full timed multi-layer text track.
 - Local project recovery is restricted to the same browser profile/device; there is no portable project package yet.
 - Automated tests cover the timeline data model and syntax. Real Android physical-device and desktop browser testing remains a release gate.
