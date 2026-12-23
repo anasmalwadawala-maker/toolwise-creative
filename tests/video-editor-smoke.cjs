@@ -18,7 +18,7 @@ const mime={".html":"text/html",".css":"text/css",".js":"text/javascript"};
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  try{
   await page.goto("http://127.0.0.1:"+server.address().port+"/video-editor/index.html",{waitUntil:"domcontentloaded"});
-  await page.locator("#media-upload").waitFor();
+  await page.locator("#media-upload").waitFor({state:"attached"});
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=","base64");
   await page.locator("#media-upload").setInputFiles({name:"test-frame.png",mimeType:"image/png",buffer:png});
   await page.locator("#timeline-tracks [data-clip]").first().waitFor();
