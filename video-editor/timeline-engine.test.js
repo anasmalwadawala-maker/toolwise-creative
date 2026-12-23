@@ -20,3 +20,14 @@ test("clip volume defaults to full volume and validates the range",()=>{
  assert.throws(()=>T.createClip({id:"too-loud",sourceDuration:10,volume:1.1}),/volume/);
  assert.throws(()=>T.createClip({id:"negative",sourceDuration:10,volume:-.1}),/volume/);
 });
+
+test("clip fades default to zero and validate their duration",()=>{
+ const base={id:"fade",sourceDuration:10};
+ assert.equal(T.createClip(base).fadeIn,0);
+ assert.equal(T.createClip(base).fadeOut,0);
+ const clip=T.createClip({...base,fadeIn:2,fadeOut:3});
+ assert.equal(clip.fadeIn,2);
+ assert.equal(clip.fadeOut,3);
+ assert.throws(()=>T.createClip({...base,fadeIn:-1}),/fade/);
+ assert.throws(()=>T.createClip({...base,fadeOut:11}),/fade/);
+});
