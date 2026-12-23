@@ -11,7 +11,8 @@
     const start=input.start===undefined?0:input.start;
     finite(sourceIn,"sourceIn");finite(sourceOut,"sourceOut");finite(start,"start");
     if(sourceIn<0||sourceOut>sourceDuration+EPSILON||sourceOut-sourceIn<=EPSILON||start<0)throw new RangeError("clip bounds are invalid");
-    const volume=input.volume===undefined?1:input.volume;finite(volume,"volume");if(volume<0||volume>1)throw new RangeError("volume must be between 0 and 1");\n    return Object.freeze({id:input.id,assetId:input.assetId||input.id,kind:input.kind||"video",start,sourceIn,sourceOut,sourceDuration,duration:sourceOut-sourceIn,volume});
+    const volume=input.volume===undefined?1:input.volume;finite(volume,"volume");if(volume<0||volume>1)throw new RangeError("volume must be between 0 and 1");
+    return Object.freeze({id:input.id,assetId:input.assetId||input.id,kind:input.kind||"video",start,sourceIn,sourceOut,sourceDuration,duration:sourceOut-sourceIn,volume});
   }
   function sort(clips){return clips.slice().sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id));}
   function timelineDuration(clips){return clips.reduce((end,c)=>Math.max(end,c.start+c.duration),0);}
