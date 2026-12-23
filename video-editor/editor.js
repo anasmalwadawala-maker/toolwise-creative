@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id),T=window.ToolwiseTimeline;
 if(!T){alert("Timeline engine failed to load. Please refresh.");return;}
-const state={assets:[],clips:[],selectedClip:null,title:null,urls:[],playhead:0,playing:false,raf:0,lastFrame:0,audioContext:null,audioNodes:new Map(),audioElements:new Map(),videoNode:null,exporting:false};
+const state={assets:[],clips:[],selectedClip:null,title:null,urls:[],playhead:0,playing:false,raf:0,lastFrame:0,audioContext:null,audioNodes:new Map(),audioElements:new Map(),videoNode:null,exporting:false,history:[],future:[]};
 const video=$("video-preview"),image=$("image-preview"),overlay=$("text-overlay");
 const toast=msg=>{const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3000);};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(36).slice(2);
@@ -10,11 +10,18 @@ const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStar
 const fadeLevel=(c,t)=>{const local=Math.max(0,t-c.start),remaining=Math.max(0,c.duration-local);let v=1;if(c.fadeIn>0)v=Math.min(v,local/c.fadeIn);if(c.fadeOut>0)v=Math.min(v,remaining/c.fadeOut);return Math.max(0,Math.min(1,v));};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const duration=()=>T.timelineDuration(state.clips),selected=()=>state.clips.find(c=>c.id===state.selectedClip)||null,assetFor=c=>state.assets.find(a=>a.id===c.assetId);
+const snapshot=()=>({clips:state.clips.map(c=>({...c})),title:state.title?{...state.title}:null,selectedClip:state.selectedClip});
+function recordHistory(){state.history.push(snapshot());if(state.history.length>80)state.history.shift();state.future=[];updateHistoryButtons();}
+function restoreSnapshot(s){pauseSequence();state.clips=s.clips.map(c=>T.createClip(c));state.title=s.title?{...s.title}:null;state.selectedClip=s.selectedClip&&state.clips.some(c=>c.id===s.selectedClip)?s.selectedClip:null;overlay.hidden=!state.title;if(state.title)applyTitle();seekTimeline(Math.min(state.playhead,duration()));renderTimeline();renderProperties();updateHistoryButtons();}
+function undo(){if(!state.history.length){toast("Nothing to undo.");return;}state.future.push(snapshot());restoreSnapshot(state.history.pop());toast("Undo complete.");}
+function redo(){if(!state.future.length){toast("Nothing to redo.");return;}state.history.push(snapshot());restoreSnapshot(state.future.pop());toast("Redo complete.");}
+function updateHistoryButtons(){const u=$("undo-edit"),r=$("redo-edit");if(u)u.disabled=!state.history.length;if(r)r.disabled=!state.future.length;}
+
 const visualAt=t=>state.clips.filter(c=>c.kind!=="audio"&&t>=c.start&&t<c.start+c.duration).sort((a,b)=>a.start-b.start).pop()||null;
 function makeClip(asset,start=duration()){
  const d=asset.type==="image"?5:(asset.duration||0);if(!d){toast("Media duration is not available yet.");return;}
  const c=T.createClip({id:uid(),assetId:asset.id,kind:asset.type,start,sourceDuration:d});
- state.clips=T.sort([...state.clips,c]);state.selectedClip=c.id;renderTimeline();seekTimeline(c.start);renderProperties();
+ recordHistory();state.clips=T.sort([...state.clips,c]);state.selectedClip=c.id;renderTimeline();seekTimeline(c.start);renderProperties();
 }
 function addAsset(file){
  const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":file.type.startsWith("audio/")?"audio":null;
@@ -114,19 +121,19 @@ function renderProperties(){
  if(!c){box.innerHTML='<div class="empty-state"><span>✳</span><strong>Select a timeline clip</strong><p>Choose a clip to inspect or edit its timing.</p></div>';return;}
  const a=assetFor(c);box.innerHTML='<strong>'+safe(a?.name||"Clip")+'</strong><label class="field">Timeline start<input id="clip-start" type="number" min="0" step="0.1" value="'+c.start.toFixed(2)+'"></label><label class="field">Source in (seconds)<input id="clip-in" type="number" min="0" step="0.1" value="'+c.sourceIn.toFixed(2)+'"></label><label class="field">Source out (seconds)<input id="clip-out" type="number" min="0.1" step="0.1" value="'+c.sourceOut.toFixed(2)+'"></label><label class="field">Duration<input value="'+c.duration.toFixed(2)+' sec" readonly></label><label class="field">Clip volume <output id="volume-value">'+Math.round((c.volume===undefined?1:c.volume)*100)+'%</output><input id="clip-volume" type="range" min="0" max="1" step="0.01" value="'+(c.volume===undefined?1:c.volume)+'"></label><label class="field">Fade in (seconds)<input id="clip-fade-in" type="number" min="0" max="'+c.duration+'" step="0.1" value="'+(c.fadeIn||0)+'"></label><label class="field">Fade out (seconds)<input id="clip-fade-out" type="number" min="0" max="'+c.duration+'" step="0.1" value="'+(c.fadeOut||0)+'"></label><div class="property-actions"><button class="button small" id="apply-clip">Apply timing</button></div>';
  $("clip-volume").oninput=e=>{$("volume-value").textContent=Math.round(Number(e.target.value)*100)+"%";};
- $("apply-clip").onclick=()=>{try{const start=Number($("clip-start").value),si=Number($("clip-in").value),so=Number($("clip-out").value),volume=Number($("clip-volume").value),fadeIn=Number($("clip-fade-in").value),fadeOut=Number($("clip-fade-out").value),u=T.createClip({...c,start,sourceIn:si,sourceOut:so,volume,fadeIn,fadeOut});state.clips=T.sort(state.clips.filter(x=>x.id!==c.id).concat(u));seekTimeline(start);toast("Clip timing updated.");}catch(e){toast("Invalid timing: "+e.message);}};
+ $("apply-clip").onclick=()=>{try{const start=Number($("clip-start").value),si=Number($("clip-in").value),so=Number($("clip-out").value),volume=Number($("clip-volume").value),fadeIn=Number($("clip-fade-in").value),fadeOut=Number($("clip-fade-out").value),u=T.createClip({...c,start,sourceIn:si,sourceOut:so,volume,fadeIn,fadeOut});recordHistory();state.clips=T.sort(state.clips.filter(x=>x.id!==c.id).concat(u));seekTimeline(start);toast("Clip timing updated.");}catch(e){toast("Invalid timing: "+e.message);}};
 }
-function addTitle(){if(!state.title)state.title={text:"Your title here",color:"#ffffff",size:48,x:50,y:50};overlay.hidden=false;applyTitle();renderTitleProperties();renderTimeline();}
+function addTitle(){if(!state.title)recordHistory();if(!state.title)state.title={text:"Your title here",color:"#ffffff",size:48,x:50,y:50};overlay.hidden=false;applyTitle();renderTitleProperties();renderTimeline();}
 function applyTitle(){if(!state.title)return;overlay.textContent=state.title.text;overlay.style.color=state.title.color;overlay.style.fontSize="clamp(18px,"+(state.title.size/12)+"vw,"+state.title.size+"px)";overlay.style.left=state.title.x+"%";overlay.style.top=state.title.y+"%";}
 function renderTitleProperties(){
  $("properties-content").innerHTML='<label class="field">Title text<textarea id="title-text" maxlength="160"></textarea></label><label class="field">Text colour<input id="title-color" type="color"></label><label class="field">Font size<input id="title-size" type="range" min="18" max="100"></label><div class="property-actions"><button class="button small" id="delete-title">Delete title</button></div>';
  $("title-text").value=state.title.text;$("title-color").value=state.title.color;$("title-size").value=state.title.size;
  $("title-text").oninput=e=>{state.title.text=e.target.value;applyTitle();};$("title-color").oninput=e=>{state.title.color=e.target.value;applyTitle();};$("title-size").oninput=e=>{state.title.size=+e.target.value;applyTitle();};
- $("delete-title").onclick=()=>{state.title=null;overlay.hidden=true;renderProperties();renderTimeline();};
+ $("delete-title").onclick=()=>{recordHistory();state.title=null;overlay.hidden=true;renderProperties();renderTimeline();};
 }
-function splitSelected(){const c=selected();if(!c)return;try{const parts=T.splitClip(state.clips,c.id,state.playhead,uid());state.clips=parts;state.selectedClip=parts.find(x=>x.start===state.playhead)?.id||c.id;renderTimeline();renderProperties();toast("Clip split at playhead.");}catch(e){toast("Move playhead inside the selected clip to split.");}}
-function trim(edge){const c=selected();if(!c)return;try{state.clips=T.trimClip(state.clips,c.id,edge,state.playhead);renderTimeline();renderProperties();toast("Clip trimmed.");}catch(e){toast("Move playhead inside selected clip first.");}}
-function deleteSelected(){const c=selected();if(!c)return;state.clips=state.clips.filter(x=>x.id!==c.id);state.selectedClip=null;seekTimeline(Math.min(state.playhead,duration()));renderProperties();toast("Timeline clip removed; media remains in library.");}
+function splitSelected(){const c=selected();if(!c)return;try{recordHistory();const parts=T.splitClip(state.clips,c.id,state.playhead,uid());state.clips=parts;state.selectedClip=parts.find(x=>x.start===state.playhead)?.id||c.id;renderTimeline();renderProperties();toast("Clip split at playhead.");}catch(e){toast("Move playhead inside the selected clip to split.");}}
+function trim(edge){const c=selected();if(!c)return;try{recordHistory();state.clips=T.trimClip(state.clips,c.id,edge,state.playhead);renderTimeline();renderProperties();toast("Clip trimmed.");}catch(e){toast("Move playhead inside selected clip first.");}}
+function deleteSelected(){const c=selected();if(!c)return;recordHistory();state.clips=state.clips.filter(x=>x.id!==c.id);state.selectedClip=null;seekTimeline(Math.min(state.playhead,duration()));renderProperties();toast("Timeline clip removed; media remains in library.");}
 const DB="toolwise-video-studio",STORE="projects";
 function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB"in window)){reject(Error("IndexedDB unavailable"));return;}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function saveProject(){try{const db=await openDB(),record={id:"autosave",savedAt:Date.now(),assets:state.assets.map(a=>({id:a.id,name:a.name,type:a.type,file:a.file,duration:a.duration})),clips:state.clips,title:state.title};await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();$("saved-state").textContent="Saved on this device";toast("Project and source media saved on this device.");}catch(e){toast("Save failed: "+e.message);}}
@@ -181,12 +188,12 @@ $("media-upload").addEventListener("change",e=>{Array.from(e.target.files||[]).f
 $("play-toggle").addEventListener("click",()=>state.playing?pauseSequence():playSequence());
 $("seek").addEventListener("input",e=>{pauseSequence();seekTimeline(duration()*Number(e.target.value)/1000);});
 $("add-title").addEventListener("click",addTitle);$("split-clip").addEventListener("click",splitSelected);$("trim-start").addEventListener("click",()=>trim("start"));$("trim-end").addEventListener("click",()=>trim("end"));$("delete-clip").addEventListener("click",deleteSelected);
-$("save-project").addEventListener("click",saveProject);$("export-video").addEventListener("click",exportVideo);
-$("clear-timeline").addEventListener("click",()=>{pauseSequence();state.clips=[];state.selectedClip=null;state.title=null;overlay.hidden=true;seekTimeline(0);renderTimeline();renderProperties();toast("Timeline cleared; media remains in library.");});
+$("save-project").addEventListener("click",saveProject);$("export-video").addEventListener("click",exportVideo);$("undo-edit").addEventListener("click",undo);$("redo-edit").addEventListener("click",redo);
+$("clear-timeline").addEventListener("click",()=>{if(!state.clips.length&&!state.title)return;recordHistory();pauseSequence();state.clips=[];state.selectedClip=null;state.title=null;overlay.hidden=true;seekTimeline(0);renderTimeline();renderProperties();toast("Timeline cleared; media remains in library.");});
 $("snapshot").addEventListener("click",()=>{const source=video.classList.contains("active")?video:image.classList.contains("active")?image:null;if(!source){toast("Select a video or image clip.");return;}const canvas=document.createElement("canvas");canvas.width=source.videoWidth||source.naturalWidth;canvas.height=source.videoHeight||source.naturalHeight;if(!canvas.width||!canvas.height){toast("Preview is not ready.");return;}const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);if(state.title){ctx.fillStyle=state.title.color;ctx.textAlign="center";ctx.font="bold "+state.title.size+"px system-ui";ctx.fillText(state.title.text,canvas.width*state.title.x/100,canvas.height*state.title.y/100);}const link=document.createElement("a");link.download="toolwise-preview.png";link.href=canvas.toDataURL("image/png");link.click();});
 $("preview-ratio").addEventListener("change",e=>{$("preview").style.aspectRatio=e.target.value.replace(":"," / ");});
 $("fit-preview").addEventListener("click",()=>{$("preview").style.width="min(100%, 850px)";});
 let drag=null;overlay.addEventListener("pointerdown",e=>{if(!state.title)return;drag={x:e.clientX,y:e.clientY,left:state.title.x,top:state.title.y};overlay.setPointerCapture(e.pointerId);});overlay.addEventListener("pointermove",e=>{if(!drag)return;const r=$("preview").getBoundingClientRect();state.title.x=Math.max(5,Math.min(95,drag.left+(e.clientX-drag.x)/r.width*100));state.title.y=Math.max(8,Math.min(92,drag.top+(e.clientY-drag.y)/r.height*100));applyTitle();});overlay.addEventListener("pointerup",()=>drag=null);overlay.addEventListener("pointercancel",()=>drag=null);
 window.addEventListener("beforeunload",()=>{pauseSequence();state.urls.forEach(URL.revokeObjectURL);for(const el of state.audioElements.values()){el.pause();el.src="";}});
-renderAssets();renderTimeline();renderProperties();restoreProject();
+renderAssets();renderTimeline();renderProperties();updateHistoryButtons();restoreProject();
 })();
