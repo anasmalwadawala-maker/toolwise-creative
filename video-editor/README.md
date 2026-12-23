@@ -8,6 +8,7 @@ A separate, full-screen browser workspace in Toolwise Creative. This is an early
 - Multiple timeline clip instances and a visual timeline grouped into video, image, text and audio lanes.
 - Timeline model supports clip start positions, source in/out, duration, split, trim, seek mapping and validation.
 - UI controls for clip selection, timing edits, split at playhead, trim start/end and deleting timeline instances.
+- Undo and redo for timeline clip and title-layer add/delete/edit operations, with a bounded 80-step in-memory history. History resets on page reload; autosaved project state remains separate.
 - Timeline sequence playback with still-image segments, video segments and separate audio clips; clips are previewed in sequence.
 - Editable, colourable, resizable and draggable title overlay.
 - Browser-native WebM export using Canvas capture, MediaRecorder and Web Audio where supported. Export runs in real time and is device/browser dependent.
@@ -19,7 +20,7 @@ A separate, full-screen browser workspace in Toolwise Creative. This is an early
 - Export is WebM only (when supported), not MP4. The browser chooses supported codec; Android device/browser compatibility varies.
 - Export is a real-time browser recording. Long projects, large source files, device memory, backgrounding and thermal limits can interrupt or slow export.
 - Per-clip volume and simple fade-in/fade-out envelopes are supported for timeline audio and video. Advanced automation curves, EQ, waveform editing and keyframed volume are not implemented.
-- No transitions, keyframes, visual effects, filters, captions/subtitles, templates, undo/redo, collaboration or cloud sync.
+- No transitions, keyframes, visual effects, filters, captions/subtitles, templates, collaboration or cloud sync. Undo/redo is limited to timeline/title operations and is not persisted across reloads.
 - Title overlay is a single project-level layer rather than a full timed multi-layer text track.
 - Local project recovery is restricted to the same browser profile/device; there is no portable project package yet.
 - Automated tests cover the timeline data model and syntax. Real Android physical-device and desktop browser testing remains a release gate.
