@@ -45,10 +45,12 @@ function showVisual(c,t){
  if(!a){video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;return;}
  $("preview-placeholder").hidden=true;$("stage-hint").textContent=a.name;
  if(a.type==="video"){
-  if(video.dataset.assetId!==a.id){video.pause();video.classList.remove("active");video.src=a.url;video.dataset.assetId=a.id;video.load();}
-  image.classList.remove("active");video.classList.add("active");const target=T.sourceTimeAt(c,t);
-  if(!state.playing&&Math.abs(video.currentTime-target)>.18)try{video.currentTime=target;}catch(e){}
-  if(state.playing&&video.paused)video.play().catch(()=>{});
+  const changedAsset=video.dataset.assetId!==a.id,changedClip=video.dataset.clipId!==c.id;
+  if(changedAsset){video.pause();video.classList.remove("active");video.src=a.url;video.dataset.assetId=a.id;video.dataset.clipId=c.id;video.onloadedmetadata=()=>{const active=visualAt(state.playhead);if(active&&active.id===c.id){try{video.currentTime=T.sourceTimeAt(c,state.playhead);}catch(e){}if(state.playing)video.play().catch(()=>{});}};video.load();}
+  else if(changedClip){video.dataset.clipId=c.id;try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}}
+  image.classList.remove("active");video.classList.add("active");
+  if(state.playing&&video.paused&&video.readyState>=2)video.play().catch(()=>{});
+  if(!state.playing&&Math.abs(video.currentTime-T.sourceTimeAt(c,t))>.18)try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}
  }else if(a.type==="image"){video.pause();video.classList.remove("active");image.src=a.url;image.classList.add("active");}
  else{video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;$("preview-placeholder").querySelector("strong").textContent="Audio track";$("preview-placeholder").querySelector("p").textContent="Audio is playing with the timeline.";}
 }
