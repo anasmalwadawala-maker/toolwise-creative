@@ -51,7 +51,7 @@ function showVisual(c,t){
   image.classList.remove("active");video.classList.add("active");
   if(state.playing&&video.paused&&video.readyState>=2)video.play().catch(()=>{});
   if(!state.playing&&Math.abs(video.currentTime-T.sourceTimeAt(c,t))>.18)try{video.currentTime=T.sourceTimeAt(c,t);}catch(e){}
- }else if(a.type==="image"){video.pause();video.classList.remove("active");image.src=a.url;image.classList.add("active");}
+ }else if(a.type==="image"){video.pause();video.classList.remove("active");if(image.dataset.assetId!==a.id){image.src=a.url;image.dataset.assetId=a.id;}image.classList.add("active");}
  else{video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;$("preview-placeholder").querySelector("strong").textContent="Audio track";$("preview-placeholder").querySelector("p").textContent="Audio is playing with the timeline.";}
 }
 function ensureAudio(){
@@ -170,7 +170,7 @@ async function exportVideo(){
   const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="toolwise-creative-video.webm";link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast("Video export finished. Check your downloads.");$("play-state").textContent="Export complete";
  }catch(e){state.exporting=false;if(recorder&&recorder.state!=="inactive")recorder.stop();toast("Export failed: "+e.message);}
- finally{state.exporting=false;$("export-video").disabled=false;$("export-video").textContent="Export video";if(stream)stream.getTracks().forEach(t=>t.stop());for(const el of state.audioElements.values())el.pause();video.pause();}
+ finally{state.exporting=false;state.playing=false;$("play-toggle").textContent="▶";$("export-video").disabled=false;$("export-video").textContent="Export video";if(stream)stream.getTracks().forEach(t=>t.stop());for(const el of state.audioElements.values())el.pause();video.pause();}
 }
 video.addEventListener("loadedmetadata",()=>{$("duration").textContent=fmt(video.duration);});
 $("media-upload").addEventListener("change",e=>{Array.from(e.target.files||[]).forEach(addAsset);e.target.value="";});
