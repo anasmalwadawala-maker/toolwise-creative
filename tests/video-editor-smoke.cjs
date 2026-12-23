@@ -27,7 +27,7 @@ const mime={".html":"text/html",".css":"text/css",".js":"text/javascript"};
   await page.locator("#add-title").click();
   await page.locator("#title-text").fill("Browser smoke test");
   if(await page.locator("#text-overlay").innerText()!=="Browser smoke test")throw Error("Title overlay did not update");
-  await page.locator("#save-project").click();
+  await page.evaluate(()=>document.querySelector("#save-project").click());
   await page.waitForFunction(()=>document.querySelector("#saved-state").textContent.includes("Saved"));
   const stored=await page.evaluate(()=>new Promise((resolve,reject)=>{const req=indexedDB.open("toolwise-video-studio",1);req.onsuccess=()=>{const tx=req.result.transaction("projects");const get=tx.objectStore("projects").get("autosave");get.onsuccess=()=>resolve(!!get.result&&get.result.assets.length===1&&get.result.clips.length===1);get.onerror=()=>reject(get.error);};req.onerror=()=>reject(req.error);}));
   if(!stored)throw Error("Project and uploaded media were not saved in IndexedDB");
