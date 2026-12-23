@@ -30,6 +30,7 @@ jobs:
           node --check video-editor/timeline-engine.js
           node --check video-editor/editor.js
           node --check video-editor/timeline-engine.test.js
+          node --check tests/video-editor-smoke.cjs
       - name: Run video timeline engine unit tests
         run: node --test video-editor/timeline-engine.test.js
       - name: Check required page structure and no-API policy
@@ -77,3 +78,4 @@ jobs:
         run: |
           node tests/mobile-smoke.cjs
           node tests/creative-library-smoke.cjs
+          node tests/video-editor-smoke.cjs
