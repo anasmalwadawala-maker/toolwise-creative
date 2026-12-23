@@ -41,16 +41,16 @@ function renderTimeline(){
  $("split-clip").disabled=!inside;$("trim-start").disabled=!inside;$("trim-end").disabled=!inside;$("delete-clip").disabled=!selected();
 }
 function showVisual(c,t){
- const a=c&&assetFor(c);video.pause();video.classList.remove("active");image.classList.remove("active");
- if(!a){$("preview-placeholder").hidden=false;return;}
+ const a=c&&assetFor(c);
+ if(!a){video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;return;}
  $("preview-placeholder").hidden=true;$("stage-hint").textContent=a.name;
  if(a.type==="video"){
-  if(video.dataset.assetId!==a.id){video.src=a.url;video.dataset.assetId=a.id;video.load();}
-  video.classList.add("active");const target=T.sourceTimeAt(c,t);
-  if(Math.abs(video.currentTime-target)>.18)try{video.currentTime=target;}catch(e){}
-  if(state.playing)video.play().catch(()=>{});
- }else if(a.type==="image"){image.src=a.url;image.classList.add("active");}
- else{$("preview-placeholder").hidden=false;$("preview-placeholder").querySelector("strong").textContent="Audio track";$("preview-placeholder").querySelector("p").textContent="Audio is playing with the timeline.";}
+  if(video.dataset.assetId!==a.id){video.pause();video.classList.remove("active");video.src=a.url;video.dataset.assetId=a.id;video.load();}
+  image.classList.remove("active");video.classList.add("active");const target=T.sourceTimeAt(c,t);
+  if(!state.playing&&Math.abs(video.currentTime-target)>.18)try{video.currentTime=target;}catch(e){}
+  if(state.playing&&video.paused)video.play().catch(()=>{});
+ }else if(a.type==="image"){video.pause();video.classList.remove("active");image.src=a.url;image.classList.add("active");}
+ else{video.pause();video.classList.remove("active");image.classList.remove("active");$("preview-placeholder").hidden=false;$("preview-placeholder").querySelector("strong").textContent="Audio track";$("preview-placeholder").querySelector("p").textContent="Audio is playing with the timeline.";}
 }
 function ensureAudio(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio is not supported by this browser.");
@@ -138,7 +138,7 @@ async function exportVideo(){
  if(!mime){toast("This browser does not offer a supported WebM recording format.");return;}
  let ctxAudio=null,stream=null,recorder=null,chunks=[];
  try{
-  pauseSequence();state.playhead=0;renderAt(0);
+  pauseSequence();state.playhead=0;state.playing=true;renderAt(0);
   const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;const ctx=canvas.getContext("2d");
   stream=canvas.captureStream(30);
   if(state.clips.some(c=>c.kind==="audio"||c.kind==="video")){
