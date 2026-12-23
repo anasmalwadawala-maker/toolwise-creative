@@ -6,7 +6,8 @@ const state={assets:[],clips:[],selectedClip:null,title:null,urls:[],playhead:0,
 const video=$("video-preview"),image=$("image-preview"),overlay=$("text-overlay");
 const toast=msg=>{const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3000);};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");};\nconst fadeLevel=(c,t)=>{const local=Math.max(0,t-c.start),remaining=Math.max(0,c.duration-local);let v=1;if(c.fadeIn>0)v=Math.min(v,local/c.fadeIn);if(c.fadeOut>0)v=Math.min(v,remaining/c.fadeOut);return Math.max(0,Math.min(1,v));};
+const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");};
+const fadeLevel=(c,t)=>{const local=Math.max(0,t-c.start),remaining=Math.max(0,c.duration-local);let v=1;if(c.fadeIn>0)v=Math.min(v,local/c.fadeIn);if(c.fadeOut>0)v=Math.min(v,remaining/c.fadeOut);return Math.max(0,Math.min(1,v));};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const duration=()=>T.timelineDuration(state.clips),selected=()=>state.clips.find(c=>c.id===state.selectedClip)||null,assetFor=c=>state.assets.find(a=>a.id===c.assetId);
 const visualAt=t=>state.clips.filter(c=>c.kind!=="audio"&&t>=c.start&&t<c.start+c.duration).sort((a,b)=>a.start-b.start).pop()||null;
