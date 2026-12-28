@@ -14,6 +14,12 @@ This repository includes shared, reusable skills under `.agents/skills/`. Read t
 | `security-and-approval-guard` | Privacy, security, cost and approval gates |
 | `release-readiness` | Build, preview and release go/no-go |
 
+## Specialist skills
+- `visual-qa-inspector`: inspect actual browser screenshots and runtime states for responsive layout, visual hierarchy, clipping and interaction feedback; never infer runtime behavior from a static screenshot.
+- `accessibility-auditor`: keyboard and screen-reader support, contrast, touch targets, scaling and accessible alternatives.
+- `performance-profiler`: measure loading, rendering, memory and large-file processing before optimizing.
+- `dependency-health-auditor`: review package vulnerabilities, licenses, provenance, maintenance and compatibility before dependency changes.
+
 ## Project-specific source of truth
 
 - `AGENTS.md`: scope, preservation rules, engineering workflow, safety and approval boundaries.
